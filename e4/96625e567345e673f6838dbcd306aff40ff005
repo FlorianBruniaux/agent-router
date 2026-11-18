@@ -1,0 +1,102 @@
+scripts/test-cc-bridge-joint.py
+  s_93529504eed85b::t_8d244eda690eb8 99-233
+  s_93529504eed85b::t_ca56d22a9c4733 1-98,234-242
+docs/README.md
+  s_93529504eed85b::t_b35a4fb29828a9 86
+docs/bench/egress-gate-joint-2026-11-18/README.md
+  s_93529504eed85b::t_8bfcd5914d4c10 1-66
+docs/bench/egress-gate-joint-2026-11-18/SHA256SUMS
+  s_93529504eed85b::t_9d7c5482c66a9a 1-36
+docs/bench/egress-gate-joint-2026-11-18/cases/http_error/bridge.txt
+  s_93529504eed85b::t_fc301a9c687231 1-20
+docs/bench/egress-gate-joint-2026-11-18/cases/http_error/cleanup.json
+  s_93529504eed85b::t_3045cca8f6b5ca 1-5
+docs/bench/egress-gate-joint-2026-11-18/cases/http_error/router-test.txt
+  s_93529504eed85b::t_345a857eaaa6ee 1-7
+docs/bench/egress-gate-joint-2026-11-18/cases/http_error/upstream-requests.json
+  s_93529504eed85b::t_b747573f69ec5d 1-19
+docs/bench/egress-gate-joint-2026-11-18/cases/nominal/bridge.txt
+  s_93529504eed85b::t_e3fff5bfa46720 1-19
+docs/bench/egress-gate-joint-2026-11-18/cases/nominal/cleanup.json
+  s_93529504eed85b::t_1ea623dbbdf74e 1-5
+docs/bench/egress-gate-joint-2026-11-18/cases/nominal/router-test.txt
+  s_93529504eed85b::t_f201d2a04cacab 1-7
+docs/bench/egress-gate-joint-2026-11-18/cases/nominal/upstream-requests.json
+  s_93529504eed85b::t_39ed7bcc8d9978 1-19
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_body/bridge.txt
+  s_93529504eed85b::t_91a885ff711ac4 1-19
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_body/cleanup.json
+  s_93529504eed85b::t_6a89453fa23286 1-5
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_body/router-test.txt
+  s_93529504eed85b::t_7f1373d7126814 1-7
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_body/upstream-requests.json
+  s_93529504eed85b::t_40ad32cf42170a 1
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_signature/bridge.txt
+  s_93529504eed85b::t_b5431af1e5eba2 1-19
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_signature/cleanup.json
+  s_93529504eed85b::t_f9d2d5271e1f21 1-5
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_signature/router-test.txt
+  s_93529504eed85b::t_44ddd5cd7b78a0 1-7
+docs/bench/egress-gate-joint-2026-11-18/cases/tampered_signature/upstream-requests.json
+  s_93529504eed85b::t_496f146b23c5b3 1
+docs/bench/egress-gate-joint-2026-11-18/cases/truncated/bridge.txt
+  s_93529504eed85b::t_8843071052ef6f 1-20
+docs/bench/egress-gate-joint-2026-11-18/cases/truncated/cleanup.json
+  s_93529504eed85b::t_89540c999147ec 1-5
+docs/bench/egress-gate-joint-2026-11-18/cases/truncated/router-test.txt
+  s_93529504eed85b::t_5cd7879162eaad 1-7
+docs/bench/egress-gate-joint-2026-11-18/cases/truncated/upstream-requests.json
+  s_93529504eed85b::t_9105431fd2d310 1-19
+docs/bench/egress-gate-joint-2026-11-18/cases/unsupported_tools/bridge.txt
+  s_93529504eed85b::t_981783c151a2bf 1-19
+docs/bench/egress-gate-joint-2026-11-18/cases/unsupported_tools/cleanup.json
+  s_93529504eed85b::t_90571178193b17 1-5
+docs/bench/egress-gate-joint-2026-11-18/cases/unsupported_tools/router-test.txt
+  s_93529504eed85b::t_3aac08334644a0 1-7
+docs/bench/egress-gate-joint-2026-11-18/cases/unsupported_tools/upstream-requests.json
+  s_93529504eed85b::t_d1b865e4753235 1
+docs/bench/egress-gate-joint-2026-11-18/checks/gitleaks.json
+  s_93529504eed85b::t_275f1da04fc6aa 1
+docs/bench/egress-gate-joint-2026-11-18/checks/router-baseline.txt
+  s_93529504eed85b::t_a1ceea2c046821 1-143
+docs/bench/egress-gate-joint-2026-11-18/checks/router-clippy-isolated-config.txt
+  s_93529504eed85b::t_e1c81cb2ef2d3a 1-129
+docs/bench/egress-gate-joint-2026-11-18/checks/router-clippy.txt
+  s_93529504eed85b::t_c7bd5ec9f5d796 1-19
+docs/bench/egress-gate-joint-2026-11-18/checks/router-tests.txt
+  s_93529504eed85b::t_56e057d76a7420 1-3800
+docs/bench/egress-gate-joint-2026-11-18/checks/router-xtask.txt
+  s_93529504eed85b::t_38337591e8f651 1-12
+docs/bench/egress-gate-joint-2026-11-18/commands.json
+  s_93529504eed85b::t_0aedad56b21b45 1-69
+docs/bench/egress-gate-joint-2026-11-18/provenance.json
+  s_93529504eed85b::t_34403d52f40fa1 1-40
+docs/bench/egress-gate-joint-2026-11-18/results.json
+  s_93529504eed85b::t_97fb833f4a4733 1-243
+docs/bench/egress-gate-joint-2026-11-18/verification.json
+  s_93529504eed85b::t_8b01f670f6b3e5 1-36
+docs/cc-bridge-joint-test.md
+  s_93529504eed85b::t_a4a049d7d07192 1-92
+docs/provider-transport.md
+  s_93529504eed85b::t_02fa271ed81ddc 7-9
+integrations/bridge-contract/tests/loopback.rs
+  s_93529504eed85b::t_95b2e5757d9329 20-22
+integrations/bridge-contract/tests/support/cc_bridge_joint.rs
+  s_93529504eed85b::t_e95329ff54e830 1-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e496625e567345e673f6838dbcd306aff40ff005",
+  "prompts": {},
+  "sessions": {
+    "s_93529504eed85b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a0f69e-9fde-7fa2-8f02-f3928b42f797",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Florian BRUNIAUX <florian@bruniaux.com>"
+    }
+  }
+}
