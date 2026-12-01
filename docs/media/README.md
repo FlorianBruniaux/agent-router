@@ -1,4 +1,12 @@
-# Offline routing demo
+# README media
+
+The English [main overview](readme-overview.jpg) explains routing, the decision
+receipt and the separately gated supervised path. Its [provenance](readme-overview.provenance.md)
+records the public source revision, fact inventory, Gemini prompts, native
+format, review and image-output cost estimate. The French overview and both
+language variants of the secondary infographics are retained.
+
+## Offline routing demo
 
 [routing-demo.gif](routing-demo.gif) and [routing-demo.mp4](routing-demo.mp4)
 show three real invocations of the built Agent Router CLI. Both are 1280 × 800,
