@@ -198,6 +198,12 @@ class DailyWrapper(unittest.TestCase):
         self.assertEqual(self.mod.pick_arm("ab" * 31 + "ac"), "stable-v1")
         self.assertEqual(self.mod.pick_arm("ab" * 32), self.mod.pick_arm("ab" * 32))
 
+    def test_even_last_hex_digit_picks_stable_v1(self):
+        for digit in "02468ace":
+            self.assertEqual(self.mod.pick_arm("f" * 63 + digit), "stable-v1", digit)
+        # only the last digit decides, whatever precedes it
+        self.assertEqual(self.mod.pick_arm("1" * 63 + "0"), "stable-v1")
+
     def test_same_request_gets_the_same_arm_twice_and_policy_overrides_it(self):
         first = self.t.ar("claude", "--dry-run")
         second = self.t.ar("claude", "--dry-run")
@@ -261,6 +267,21 @@ class DailyWrapper(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(last_json_line(out.stdout)[4], "low")
         self.assertIn("effort cap low", out.stdout)
+
+    def test_effort_cap_max_passes_advised_efforts_through(self):
+        for effort in ("low", "medium", "high", "xhigh", "max"):
+            self.assertEqual(self.mod.cap_effort(effort, "max"), effort)
+        self.assertEqual(self.mod.cap_effort("ultra", "max"), "max")
+        # stable-v2 advises xhigh for a critical verify stage: the default high cap would lower it
+        out = self.t.ar("claude", "--dry-run", "--policy", "stable-v2", "--risk", "critical", "--effort-cap", "max")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("effort cap max", out.stdout)
+        argv = last_json_line(out.stdout)
+        self.assertEqual(argv[4], self.t.plan_of(out.stdout, "execute")[1])
+        verify_effort = self.t.plan_of(out.stdout, "verify")[1]
+        self.assertEqual(verify_effort, "xhigh", "the case must advise an effort above the default cap")
+        agents = json.loads(argv[argv.index("--agents") + 1])
+        self.assertEqual(agents["ar-verifier"]["effort"], verify_effort)
 
     def test_codex_dry_run_prints_the_exact_argv(self):
         self.t.write_cache(time.time())
