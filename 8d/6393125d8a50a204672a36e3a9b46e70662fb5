@@ -1,0 +1,35 @@
+Cargo.lock
+  s_c3158f009d7319::t_4c6b6b46c2309d 668,670,1231,1233
+crates/agent-router-cli/Cargo.toml
+  s_c3158f009d7319::t_a3740d3229eea4 67
+crates/router-advisory-cache/Cargo.toml
+  s_c3158f009d7319::t_a52f1a309bff3e 20,23
+crates/router-backend-store/Cargo.toml
+  s_c3158f009d7319::t_59a2050b7f06ce 19
+crates/router-catalog-store/Cargo.toml
+  s_c3158f009d7319::t_646c7692380ddf 18
+crates/router-doctor/Cargo.toml
+  s_c3158f009d7319::t_fa8f78b0e38993 21
+crates/router-local-api/Cargo.toml
+  s_c3158f009d7319::t_662385ca3ad9c6 15
+crates/router-runtime/Cargo.toml
+  s_c3158f009d7319::t_74d7aa911748c1 24
+crates/router-sandbox-helper/Cargo.toml
+  s_c3158f009d7319::t_c7c2ae5da5769d 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d6393125d8a50a204672a36e3a9b46e70662fb5",
+  "prompts": {},
+  "sessions": {
+    "s_c3158f009d7319": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "151e40ac-87e1-4d66-bd23-57defb26a2cd",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Florian BRUNIAUX <florian@bruniaux.com>"
+    }
+  }
+}
