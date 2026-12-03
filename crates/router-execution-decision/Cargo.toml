@@ -20,4 +20,4 @@ router-decision = { path = "../router-decision" }
 router-eval = { path = "../router-eval" }
 router-catalog = { path = "../router-catalog" }
 router-adapter-api = { path = "../router-adapter-api" }
-ed25519-dalek = "=2.2.0"
+ed25519-dalek = "=3.0.0"
