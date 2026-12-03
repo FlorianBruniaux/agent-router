@@ -48,8 +48,10 @@ and separates planning, execution and verification. Your coding host continues
 to own its interaction, credentials and native permissions.
 
 <!-- infographic:overview -->
-<p align="center"><img src="docs/media/readme-overview.jpg" alt="Agent Router overview: describe the task, filter constraints first, score admissible candidates, get a decision receipt per phase, then decide. What works today and what is not established yet." width="920"></p>
+<p align="center"><img src="docs/media/readme-overview.jpg" alt="Agent Router: supply task, risk, budget, catalog and host facts. Filter constraints, then rank eligible plans or explain a refusal. Read model, effort and skills for plan, execute and verify. Follow advice manually, or prepare a separately approved supervised run with fresh evidence, an OS sandbox and native host permissions. No general cost or quality gain is proven, daily integration is unqualified and native macOS admission remains blocked." width="920"></p>
 <!-- /infographic:overview -->
+
+<p align="center"><a href="docs/media/readme-overview.provenance.md">Infographic sources, generation prompt and evidence limits</a></p>
 
 <p align="center">
   <img src="docs/media/routing-demo.gif" width="920" alt="Agent Router running local routing fixtures and explaining the resulting decision." />
