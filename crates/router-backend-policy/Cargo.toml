@@ -12,7 +12,7 @@ router-decision = { path = "../router-decision" }
 router-eval = { path = "../router-eval" }
 router-policy = { path = "../router-policy" }
 router-types = { path = "../router-types" }
-ed25519-dalek = "=2.2.0"
+ed25519-dalek = "=3.0.0"
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
