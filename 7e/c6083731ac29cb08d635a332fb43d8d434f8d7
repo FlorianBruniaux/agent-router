@@ -1,0 +1,47 @@
+Cargo.lock
+  s_c3158f009d7319::t_c70e0ca91e61ba 25,88,196-204,306-307,309-312,316,318,333-341,344,346,349,351,381-382,386-395,398,400,407,409,413,454,456,554-563,782,800,816,835,856,889,905,932,949,983,1002,1021,1038,1051,1072,1110,1141,1171,1183,1305-1317,1338,1340,1401,1617
+crates/agent-router-cli/Cargo.toml
+  s_c3158f009d7319::t_4016932476c1b8 58
+crates/router-backend-policy/Cargo.toml
+  s_c3158f009d7319::t_c43bc27e7277b8 15
+crates/router-backend-store/Cargo.toml
+  s_c3158f009d7319::t_a5830c93f7c207 27
+crates/router-catalog-store/Cargo.toml
+  s_c3158f009d7319::t_949e4670efce39 22
+crates/router-catalog/Cargo.toml
+  s_c3158f009d7319::t_d827c6036c185a 14
+crates/router-coordinator/Cargo.toml
+  s_c3158f009d7319::t_4af2cfd993fe85 32
+crates/router-execution-decision/Cargo.toml
+  s_c3158f009d7319::t_2584c789b8dc9d 23
+crates/router-feedback/Cargo.toml
+  s_c3158f009d7319::t_e356d3431edf2c 18
+crates/router-import/Cargo.toml
+  s_c3158f009d7319::t_827cbfa4110f83 23
+crates/router-policy/Cargo.toml
+  s_c3158f009d7319::t_102f0b04b13803 23
+crates/router-prepare/Cargo.toml
+  s_c3158f009d7319::t_de6ace61f26248 28
+crates/router-runtime/Cargo.toml
+  s_c3158f009d7319::t_a00a2e503a1cbf 35
+fuzz/Cargo.lock
+  s_c3158f009d7319::t_28d1618129cd5b 38-46,66-67,69-72,76,78,93-101,104,106,109,111,130-131,133,135-137,142,144,146-147,152,154,161,163,167,184,186,227-236,251,317,331,361,375,393,406,426,508-520,531,533
+integrations/bridge-contract/Cargo.toml
+  s_c3158f009d7319::t_dd4aaf4a22283c 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ec6083731ac29cb08d635a332fb43d8d434f8d7",
+  "prompts": {},
+  "sessions": {
+    "s_c3158f009d7319": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "151e40ac-87e1-4d66-bd23-57defb26a2cd",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Florian BRUNIAUX <florian@bruniaux.com>"
+    }
+  }
+}
