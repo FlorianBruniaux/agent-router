@@ -48,8 +48,10 @@ and separates planning, execution and verification. Your coding host continues
 to own its interaction, credentials and native permissions.
 
 <!-- infographic:overview -->
-<p align="center"><img src="docs/media/readme-overview.jpg" alt="Agent Router overview: describe the task, filter constraints first, score admissible candidates, get a decision receipt per phase, then decide. What works today and what is not established yet." width="920"></p>
+<p align="center"><img src="docs/media/readme-overview.jpg" alt="Agent Router: supply task, risk, budget, catalog and host facts. Filter constraints, then rank eligible plans or explain a refusal. Read model, effort and skills for plan, execute and verify. Follow advice manually, or prepare a separately approved supervised run with fresh evidence, an OS sandbox and native host permissions. No general cost or quality gain is proven, daily integration is unqualified and native macOS admission remains blocked." width="920"></p>
 <!-- /infographic:overview -->
+
+<p align="center"><a href="docs/media/readme-overview.provenance.md">Infographic sources, generation prompt and evidence limits</a></p>
 
 <p align="center">
   <img src="docs/media/routing-demo.gif" width="920" alt="Agent Router running local routing fixtures and explaining the resulting decision." />
@@ -246,14 +248,16 @@ Missing evidence: 0
 implement a task or prove current model support. Keep `example_dir` to inspect
 the decision, or remove only that file and directory when finished.
 
-For Claude Code, use the operator-declared `claude-core-v1` catalog. It rates
-no model, so the plan below is a deterministic tie-break among unrated entries,
-not a quality judgement:
+For Claude Code, use the `claude-core-v2` catalog. Its costs are published
+output prices relative to Fable 5.1 and its qualities a proposed declaration
+([ADR 0057](docs/adr/0057-claude-core-v2-declared-ratings.md)), not
+measurements. `route` applies `stable-v1`; `advise` applies `stable-v2`, which
+varies the model by stage and risk:
 
 ```sh
 ./target/debug/agent-router route \
   --request tests/fixtures/requests/claude-implementation.json \
-  --catalog assets/catalogs/claude-core-v1.json \
+  --catalog assets/catalogs/claude-core-v2.json \
   --json > "$example_dir/claude-decision.json"
 
 ./target/debug/agent-router explain \
