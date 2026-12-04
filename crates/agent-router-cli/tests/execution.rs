@@ -260,9 +260,12 @@ impl Fixture {
             &root.join("definition.json"),
             &json!({"schema_version":1,"run_id":"cli-run","context":"context.json","host_snapshot":"snapshot.json","catalog":"catalog.json","policy":null,"asset_authority":"asset-authority.json","plan":"plan.json","node_id":"execute","request":"request.json"}),
         );
+        // Programs are digested without following links, and `/bin/cat` is a
+        // symlink on some distributions (Ubuntu 26.04).
+        let cat = fs::canonicalize("/bin/cat").unwrap();
         write(
             &root.join("sandbox.json"),
-            &json!({"schema_version":1,"programs":{"codex":"/bin/cat"},"read_roots":[],"environment_names":[],"helper":"/bin/cat","bubblewrap":null,"limits":{"cpu_seconds":1,"address_space_bytes":null,"max_open_files":64,"max_processes":64,"max_file_bytes":1048576}}),
+            &json!({"schema_version":1,"programs":{"codex":cat},"read_roots":[],"environment_names":[],"helper":cat,"bubblewrap":null,"limits":{"cpu_seconds":1,"address_space_bytes":null,"max_open_files":64,"max_processes":64,"max_file_bytes":1048576}}),
         );
         Self {
             _temp: temp,
