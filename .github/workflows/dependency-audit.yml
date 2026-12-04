@@ -34,7 +34,8 @@ jobs:
           tool="$RUNNER_TEMP/dependency-audit-tool/bin/cargo-audit"
           lock_before="$(sha256sum Cargo.lock | cut -d' ' -f1)"
           "$tool" --version
-          "$tool" audit --file Cargo.lock --db "$CARGO_HOME/advisory-db" --deny warnings
+          # 2026-12-04: RUSTSEC-2026-0459 is ignored until the toolchain bump in issue #274.
+          "$tool" audit --file Cargo.lock --db "$CARGO_HOME/advisory-db" --deny warnings --ignore RUSTSEC-2026-0459
           db_sha="$(git -C "$CARGO_HOME/advisory-db" rev-parse HEAD)"
           lock_after="$(sha256sum Cargo.lock | cut -d' ' -f1)"
           test -n "$db_sha"
