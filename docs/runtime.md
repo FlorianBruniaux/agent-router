@@ -344,6 +344,8 @@ does not declare a Rust version; the workspace's Rust 1.85 build is the local
 compatibility check. SQLite's [WAL documentation](https://sqlite.org/wal.html)
 describes the separate reader and writer behavior used by the control API.
 
+Update 2026-12-03: `rustix` is now 1.1.6 and `rusqlite` is 0.39.0. The versions in the paragraph above are the original text; `Cargo.lock` holds the current ones.
+
 ## Explicit workflow instances
 
 The v1 `WorkflowPlan` JSON and its hash remain unchanged. An opt-in,
