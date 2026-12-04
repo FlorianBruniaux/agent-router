@@ -31,10 +31,10 @@ So the arm decides the main session model and effort, chosen once at launch, and
 
 ## One-time setup
 
-Install the binary from the branch that holds the catalogs you want:
+Install the binary from `main`, which holds the catalogs `aradv` uses. Reinstall it after the checkout changes, for example when dependencies move:
 
 ```sh
-cargo install --git https://github.com/FlorianBruniaux/agent-router --branch <branch> --locked agent-router-cli
+cargo install --git https://github.com/FlorianBruniaux/agent-router --locked agent-router-cli
 ```
 
 Create the private home and copy the files from a checkout of the repository (the home and its `runs` and `store` folders must not be writable by group or others; `aradv` creates them with mode 0700):
@@ -128,3 +128,4 @@ Cache writes are priced at the 5 minute rate. If `cache_creation` carries `ephem
 - The plan stage of the advice is not used: the session plans on the execute model. On a critical task where the plan stage recommends a stronger model, pass `--policy` or launch the host yourself.
 - The qualities that drive the choice are proposed declarations ([ADR 0057](adr/0057-claude-core-v2-declared-ratings.md)), not measurements. A better cost on `stable-v2` shows the declared ratings route to cheaper models, not that the results are as good; the accepted rate is your own judgement.
 - A forced `--policy` is recorded as `forced` in `runs.jsonl`; exclude those runs from an unbiased comparison.
+- Status on 2026-12-03: one real run is recorded, on `stable-v1`, risk `medium`: advice followed, work accepted, about 0.97 USD estimated. One decision is not a measurement, and `stable-v2` has none yet. The project is work in progress.

@@ -25,10 +25,10 @@ Le bras décide donc du modèle et de l'effort de la session principale, choisis
 
 ## Installation, une seule fois
 
-Installez le binaire depuis la branche qui contient les catalogues voulus :
+Installez le binaire depuis `main`, qui contient les catalogues utilisés par `aradv`. Réinstallez-le quand le dépôt change, par exemple quand des dépendances évoluent :
 
 ```sh
-cargo install --git https://github.com/FlorianBruniaux/agent-router --branch <branche> --locked agent-router-cli
+cargo install --git https://github.com/FlorianBruniaux/agent-router --locked agent-router-cli
 ```
 
 Créez le dossier privé et copiez les fichiers depuis une copie du dépôt (le dossier, `runs` et `store` ne doivent pas être modifiables par le groupe ni les autres ; `aradv` les crée en mode 0700) :
@@ -122,3 +122,4 @@ Les écritures de cache sont facturées au tarif 5 minutes. Si `cache_creation` 
 - L'étape de plan du conseil n'est pas utilisée : la session planifie sur le modèle d'exécution. Pour une tâche critique dont l'étape de plan recommande un modèle plus fort, passez `--policy` ou lancez le host vous-même.
 - Les qualités qui guident le choix sont des déclarations proposées ([ADR 0057](adr/0057-claude-core-v2-declared-ratings.md)), pas des mesures. Un meilleur coût sous `stable-v2` montre que les notes déclarées mènent à des modèles moins chers, pas que les résultats sont aussi bons ; le taux d'acceptation est votre propre jugement.
 - Un `--policy` forcé est enregistré comme `forced` dans `runs.jsonl` ; excluez ces exécutions d'une comparaison non biaisée.
+- État au 03/12/2026 : une seule exécution réelle est enregistrée, sur `stable-v1`, risque `medium` : conseil suivi, travail accepté, environ 0,97 USD estimés. Une décision n'est pas une mesure, et `stable-v2` n'en a aucune. Le projet est en cours de construction.
