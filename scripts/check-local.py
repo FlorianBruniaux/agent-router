@@ -87,7 +87,8 @@ def build_checks(root: Path, output: Path, groups: list[str]) -> list[dict]:
         add("native", "linux-address-space", ["cargo", "test", "-p", "router-sandbox-helper", "--test", "limits", "address_space_limit_rejects_a_real_allocation", "--locked", "--", "--exact"],
             not_applicable="Linux-only address_space_limit_rejects_a_real_allocation is not evidenced on this host")
     add("audit", "audit-version", ["cargo-audit", "--version"], expected_version="cargo-audit 0.22.2")
-    add("audit", "dependency-audit", ["cargo-audit", "audit", "--file", "Cargo.lock", "--db", str(output / "advisory-db"), "--deny", "warnings"],
+    # 2026-12-04: RUSTSEC-2026-0459 is ignored until the toolchain bump in issue #274.
+    add("audit", "dependency-audit", ["cargo-audit", "audit", "--file", "Cargo.lock", "--db", str(output / "advisory-db"), "--deny", "warnings", "--ignore", "RUSTSEC-2026-0459"],
         depends_on="audit-version", env={"CARGO_HOME": str(output / "audit-home")}, advisory_db=str(output / "advisory-db"))
     add("packaging", "fetch-locked", ["cargo", "fetch", "--locked"])
     archive = str(output / "core.tar.gz")
