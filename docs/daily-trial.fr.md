@@ -4,6 +4,8 @@
 
 `integrations/daily/ar.py` permet d'utiliser `agent-router advise` sur chaque tâche réelle sans y penser, puis de regarder au bout de quelques semaines si `stable-v2` coûte moins cher que `stable-v1` en gardant des résultats acceptables. Vous lancez `aradv` à la place de `claude` ou `codex`. Le produit ne lance toujours rien et reste consultatif : `aradv` est vous qui exécutez votre propre host, avec les réglages de permission de ce host. La commande s'appelle `aradv` et non `ar`, parce que `ar` est l'archiveur système de macOS et de Linux.
 
+![Schéma de l'essai : la tâche, le conseil, la session, le contrôle et le verdict, avec ce qui fonctionne et ce qui n'est pas encore établi](media/aradv-trial.fr.jpg)
+
 Une exécution fait ceci :
 
 1. Demande `advise --compare-policies` pour la même tâche sous `stable-v1` et `stable-v2`, avec `--declare-capability tools` (déclaré, jamais vérifié).

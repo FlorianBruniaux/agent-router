@@ -86,6 +86,7 @@ automatically synchronized release of this development tree.
 
 ### Fixed
 
+- 2026-12-04: ignore RUSTSEC-2026-0459 in the dependency audit until the Rust toolchain bump (#275, tracked in #274). The affected `libsqlite3-sys` 0.37.0 stays in the build.
 - 2026-12-03: raise `rustix` to 1.1.6 for RUSTSEC-2026-0486 and replace the yanked `pin-project-lite` 0.2.17 (#270), in `Cargo.lock` and `fuzz/Cargo.lock`. RUSTSEC-2026-0459 (`libsqlite3-sys`) stays open: its fix needs `rusqlite` 0.41, which declares Rust 1.89 ([dependency audit](docs/dependency-audit.md)).
 - 2026-12-03: the `execution` tests resolve `/bin/cat` before sealing it as a sandbox program (#269). `ubuntu-latest` moved to 26.04, where programs digested without following links were refused with `request.read`; the cause is inferred from the runner image change and confirmed by the passing job.
 - 2026-10-27: close public source-package dependencies for test support and the exact native C/Python fixture inputs (#199/#195), retaining path allowlists and Rust 1.85. The final extracted archive passes formatting, warnings-denied Clippy and all-feature workspace tests. This local export does not update the public repository or qualify native execution.
