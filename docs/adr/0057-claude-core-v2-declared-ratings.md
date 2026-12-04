@@ -1,9 +1,9 @@
 ---
 adr: "0057"
 title: Declared ratings and price-based costs for the Claude models in claude-core-v2
-status: proposed
+status: accepted
 created: 2026-11-03
-last_modified: 2026-11-03
+last_modified: 2026-12-04
 scope: "The `claude-core-v2` catalog: proposed quality ordering and stages, and costs derived from published output prices. Not a measurement of quality or latency."
 amended_by: []
 supersedes: []
@@ -12,6 +12,9 @@ related: ["0053", "0054"]
 ---
 
 # ADR 0057: Declared ratings and price-based costs for the Claude models in claude-core-v2
+
+Accepted by the owner on 2026-12-04 for the daily trial. The ratings stay
+declared priors, to be revised against trial results; they are not measurements.
 
 ## Context
 
