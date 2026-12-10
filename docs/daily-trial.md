@@ -126,6 +126,6 @@ Cache writes are priced at the 5 minute rate. If `cache_creation` carries `ephem
 - When no transcript is found, and for every Codex run, adherence is UNKNOWN and the run is recorded as followed; `runs.jsonl` keeps `adherence: "UNKNOWN"` so you can exclude those runs.
 - Codex cost and tokens stay UNKNOWN: its files are not read. `advisory-record` is called without them.
 - The plan stage of the advice is not used: the session plans on the execute model. On a critical task where the plan stage recommends a stronger model, pass `--policy` or launch the host yourself.
-- The qualities that drive the choice are proposed declarations ([ADR 0057](adr/0057-claude-core-v2-declared-ratings.md)), not measurements. A better cost on `stable-v2` shows the declared ratings route to cheaper models, not that the results are as good; the accepted rate is your own judgement.
+- The qualities that drive the choice are declared priors, accepted for the trial ([ADR 0057](adr/0057-claude-core-v2-declared-ratings.md)), not measurements. A better cost on `stable-v2` shows the declared ratings route to cheaper models, not that the results are as good; the accepted rate is your own judgement.
 - A forced `--policy` is recorded as `forced` in `runs.jsonl`; exclude those runs from an unbiased comparison.
 - Status on 2026-12-03: one real run is recorded, on `stable-v1`, risk `medium`: advice followed, work accepted, about 0.97 USD estimated. One decision is not a measurement, and `stable-v2` has none yet. The project is work in progress.
