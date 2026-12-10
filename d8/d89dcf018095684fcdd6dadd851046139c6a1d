@@ -1,0 +1,32 @@
+crates/router-runtime/src/lib.rs
+  s_053389357142ae::t_43db1af22fc047 75
+crates/router-doctor/src/lib.rs
+  s_053389357142ae::t_43db1af22fc047 17-18
+crates/router-doctor/src/snapshot.rs
+  s_053389357142ae::t_43db1af22fc047 17-19,47-58
+crates/router-runtime/tests/runtime.rs
+  s_053389357142ae::t_43db1af22fc047 1417
+  s_053389357142ae::t_6315cf575aefe4 1414-1415
+crates/router-doctor/tests/snapshot.rs
+  s_053389357142ae::t_43db1af22fc047 3-9,22,31,56,60,65,79,98,128,133,146,152,163,186,215,228,239,244-248,253,308
+crates/router-runtime/src/diagnostics.rs
+  s_053389357142ae::t_43db1af22fc047 9-11,100-109,129,478-479
+crates/router-runtime/tests/diagnostics.rs
+  s_053389357142ae::t_43db1af22fc047 5-6,16,19-24,91,97,118,177,201,214,227,231,235,241,261,276,281,301,305,325,339,377,396,413,424,450,475,481,495,508,528-537
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d8d89dcf018095684fcdd6dadd851046139c6a1d",
+  "prompts": {},
+  "sessions": {
+    "s_053389357142ae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "300f1323-419d-402b-a6b9-cf99d0d23e9f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Florian BRUNIAUX <florian@bruniaux.com>"
+    }
+  }
+}
