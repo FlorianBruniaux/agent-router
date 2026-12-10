@@ -1,6 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Florian Bruniaux
 // SPDX-License-Identifier: Apache-2.0
-use router_doctor::{DoctorError, diagnose_database_snapshot};
+use router_doctor::{DatabaseSnapshotReport, DoctorError, diagnose_database_snapshot_within};
+
+/// The production copy budget is wall-clock and a loaded runner can exceed it.
+const GENEROUS: std::time::Duration = std::time::Duration::from_secs(30);
+fn snapshot(source: &rusqlite::Connection) -> router_doctor::Result<DatabaseSnapshotReport> {
+    diagnose_database_snapshot_within(source, GENEROUS, |_, _| Ok(())).map(|(report, ())| report)
+}
 use router_types::DeepDoctorCode;
 use rusqlite::{Connection, TransactionBehavior};
 use std::fs;
@@ -13,7 +19,7 @@ fn committed_wal_is_inspected_without_checkpoint_or_exposing_contents() {
     writer.execute_batch("PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER REFERENCES parent(id));").unwrap();
     let source =
         Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
-    let first = diagnose_database_snapshot(&source).unwrap();
+    let first = snapshot(&source).unwrap();
     assert_eq!(first.integrity, DeepDoctorCode::DatabaseIntegrityValidated);
     // This committed violation resides in WAL. Inspecting only source.db would
     // miss the entire schema or validate an outdated database.
@@ -22,7 +28,7 @@ fn committed_wal_is_inspected_without_checkpoint_or_exposing_contents() {
         .unwrap();
     let db_before = fs::read(&path).unwrap();
     let wal_before = fs::read(temp.path().join("source.db-wal")).unwrap();
-    let second = diagnose_database_snapshot(&source).unwrap();
+    let second = snapshot(&source).unwrap();
     assert_eq!(second.integrity, DeepDoctorCode::DatabaseIntegrityFailed);
     assert_ne!(first.snapshot_sha256, second.snapshot_sha256);
     assert!(second.snapshot_bytes > 100);
@@ -47,16 +53,16 @@ fn source_connections_keep_their_permissions_and_uncommitted_rows_are_excluded()
     writer.execute_batch("PRAGMA journal_mode=WAL; CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER REFERENCES parent(id));").unwrap();
     let source =
         Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
-    let before = diagnose_database_snapshot(&source).unwrap();
+    let before = snapshot(&source).unwrap();
     writer
         .execute_batch("PRAGMA foreign_keys=OFF; BEGIN; INSERT INTO child VALUES(87);")
         .unwrap();
-    let during = diagnose_database_snapshot(&source).unwrap();
+    let during = snapshot(&source).unwrap();
     assert_eq!(before.snapshot_sha256, during.snapshot_sha256);
     assert_eq!(during.integrity, DeepDoctorCode::DatabaseIntegrityValidated);
     assert!(!writer.is_autocommit());
     writer.execute_batch("COMMIT").unwrap();
-    let after = diagnose_database_snapshot(&source).unwrap();
+    let after = snapshot(&source).unwrap();
     assert_eq!(after.integrity, DeepDoctorCode::DatabaseIntegrityFailed);
     assert_ne!(during.snapshot_sha256, after.snapshot_sha256);
     assert!(source.is_readonly("main").unwrap());
@@ -70,7 +76,7 @@ fn oversized_snapshot_is_refused_and_the_source_transaction_is_released() {
         .execute_batch("CREATE TABLE large(payload); INSERT INTO large VALUES(zeroblob(4194304));")
         .unwrap();
     assert!(matches!(
-        diagnose_database_snapshot(&source),
+        snapshot(&source),
         Err(DoctorError::DatabaseTooLarge)
     ));
     assert!(source.is_autocommit());
@@ -89,7 +95,7 @@ fn small_and_large_sqlite_pages_are_copied_without_changing_the_source() {
         let source = Connection::open_in_memory().unwrap();
         source.pragma_update(None, "page_size", size).unwrap();
         source.execute_batch("CREATE TABLE private_data(secret); INSERT INTO private_data VALUES('PRIVATE_DATABASE_SNAPSHOT_CANARY');").unwrap();
-        let report = diagnose_database_snapshot(&source).unwrap();
+        let report = snapshot(&source).unwrap();
         assert_eq!(report.integrity, DeepDoctorCode::DatabaseIntegrityValidated);
         assert_eq!(report.snapshot_bytes % size as usize, 0);
         assert_eq!(report.database_queries, 8);
@@ -119,15 +125,12 @@ fn locked_source_is_unavailable_and_a_later_snapshot_can_succeed() {
         Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
     source.busy_timeout(std::time::Duration::ZERO).unwrap();
     owner.execute_batch("BEGIN EXCLUSIVE;").unwrap();
-    assert!(matches!(
-        diagnose_database_snapshot(&source),
-        Err(DoctorError::Read)
-    ));
+    assert!(matches!(snapshot(&source), Err(DoctorError::Read)));
     assert!(source.is_autocommit());
     assert!(!owner.is_autocommit());
     owner.execute_batch("ROLLBACK;").unwrap();
     assert_eq!(
-        diagnose_database_snapshot(&source).unwrap().integrity,
+        snapshot(&source).unwrap().integrity,
         DeepDoctorCode::DatabaseIntegrityValidated
     );
 }
@@ -140,13 +143,13 @@ fn multi_batch_copy_covers_the_complete_database_and_releases_the_read_view() {
         .pragma_query_value(None, "page_count", |row| row.get(0))
         .unwrap();
     assert!(pages > 16);
-    let first = diagnose_database_snapshot(&source).unwrap();
+    let first = snapshot(&source).unwrap();
     assert_eq!(first.integrity, DeepDoctorCode::DatabaseIntegrityValidated);
     assert_eq!(first.snapshot_bytes, pages as usize * 4096);
     source
         .execute("INSERT INTO data VALUES(2,'later committed row')", [])
         .unwrap();
-    let second = diagnose_database_snapshot(&source).unwrap();
+    let second = snapshot(&source).unwrap();
     assert_ne!(first.snapshot_sha256, second.snapshot_sha256);
     assert!(source.is_autocommit());
 }
@@ -157,10 +160,7 @@ fn incomplete_caller_transaction_is_refused_without_rollback() {
     source
         .execute_batch("CREATE TABLE proof(id); BEGIN; INSERT INTO proof VALUES(7);")
         .unwrap();
-    assert!(matches!(
-        diagnose_database_snapshot(&source),
-        Err(DoctorError::Invalid)
-    ));
+    assert!(matches!(snapshot(&source), Err(DoctorError::Invalid)));
     assert!(!source.is_autocommit());
     assert_eq!(
         source
@@ -183,7 +183,7 @@ fn write_transaction_defaults_do_not_change_readonly_snapshot_behavior() {
         writer.execute_batch("CREATE TABLE proof(id);").unwrap();
         let mut source = Connection::open(&path).unwrap();
         source.set_transaction_behavior(behavior);
-        let report = diagnose_database_snapshot(&source);
+        let report = snapshot(&source);
         assert!(source.is_autocommit());
         assert_eq!(
             report.unwrap().integrity,
@@ -212,7 +212,7 @@ fn callback_sees_same_committed_copy_and_cannot_normally_write() {
     let source =
         Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
     let (report, seen) =
-        router_doctor::diagnose_database_snapshot_with(&source, |copy, queries| {
+        router_doctor::diagnose_database_snapshot_within(&source, GENEROUS, |copy, queries| {
             // Commit on the original after capture: the inspection must still see 11.
             writer.execute("UPDATE proof SET value=23", []).unwrap();
             *queries += 1;
@@ -225,7 +225,7 @@ fn callback_sees_same_committed_copy_and_cannot_normally_write() {
         .unwrap();
     assert_eq!(seen, 11);
     assert_eq!(report.database_queries, 9);
-    let next = diagnose_database_snapshot(&source).unwrap();
+    let next = snapshot(&source).unwrap();
     assert_ne!(report.snapshot_sha256, next.snapshot_sha256);
     assert!(source.is_autocommit());
 }
@@ -236,20 +236,21 @@ fn trusted_callback_drift_and_open_transactions_are_rejected() {
     source
         .execute_batch("CREATE TABLE proof(value); INSERT INTO proof VALUES(11);")
         .unwrap();
-    let before = diagnose_database_snapshot(&source).unwrap();
+    let before = snapshot(&source).unwrap();
     for sql in [
         "PRAGMA query_only=OFF; UPDATE proof SET value=42;",
         "BEGIN;",
     ] {
-        let result = router_doctor::diagnose_database_snapshot_with(&source, |copy, _| {
-            copy.execute_batch(sql).unwrap();
-            Ok(())
-        });
+        let result =
+            router_doctor::diagnose_database_snapshot_within(&source, GENEROUS, |copy, _| {
+                copy.execute_batch(sql).unwrap();
+                Ok(())
+            });
         assert!(matches!(result, Err(DoctorError::Integrity)));
     }
     assert_eq!(
         before.snapshot_sha256,
-        diagnose_database_snapshot(&source).unwrap().snapshot_sha256
+        snapshot(&source).unwrap().snapshot_sha256
     );
     assert!(source.is_autocommit());
 }
@@ -304,7 +305,7 @@ fn a_dense_valid_database_near_the_size_cap_is_not_refused_as_oversized() {
     assert_eq!(check, "ok");
     let ticks = ticks.load(std::sync::atomic::Ordering::Relaxed);
     assert!((1_001..4_000).contains(&ticks), "{ticks} ticks");
-    let report = diagnose_database_snapshot(&source).unwrap();
+    let report = snapshot(&source).unwrap();
     assert_eq!(report.integrity, DeepDoctorCode::DatabaseIntegrityValidated);
     assert!(report.snapshot_bytes > 3_900_000);
 }

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 use router_doctor::DoctorError;
 use router_runtime::{
-    OwnerLockState, Runtime, RuntimeLimits, RuntimeSchemaState, diagnose_runtime_storage,
+    OwnerLockState, Runtime, RuntimeLimits, RuntimeSchemaState, RuntimeStorageReport,
+    diagnose_runtime_storage_within,
 };
 use router_types::{DiagnosticState, OutputRetentionPolicy, RunState, RunSummary};
 use rusqlite::{Connection, params};
@@ -12,7 +13,14 @@ use std::{
     os::unix::fs::{MetadataExt, PermissionsExt, symlink},
     path::{Path, PathBuf},
     process::Command,
+    time::Duration,
 };
+
+/// The production copy budget is wall-clock and a loaded runner can exceed it.
+/// These tests assert classification, not speed.
+fn inspect_storage(root: &Path, now: u64) -> router_doctor::Result<RuntimeStorageReport> {
+    diagnose_runtime_storage_within(root, now, Duration::from_secs(30))
+}
 
 struct Fixture {
     _temp: tempfile::TempDir,
@@ -80,13 +88,13 @@ fn pending_lease(root: &Path, db: &Connection) -> PathBuf {
 #[test]
 fn cold_and_owned_runtime_can_be_inspected_without_taking_ownership() {
     let f = Fixture::new();
-    let cold = diagnose_runtime_storage(&f.root, 100).unwrap();
+    let cold = inspect_storage(&f.root, 100).unwrap();
     assert_eq!(cold.overall, DiagnosticState::Pass);
     assert_eq!(cold.owner_lock, OwnerLockState::Available);
     assert_eq!(cold.schema_layout, RuntimeSchemaState::RecognizedReadLayout);
     assert_eq!(cold.database.unwrap().database_queries, 69);
     let runtime = Runtime::open(&f.root, RuntimeLimits::default()).unwrap();
-    let live = diagnose_runtime_storage(&f.root, 101).unwrap();
+    let live = inspect_storage(&f.root, 101).unwrap();
     assert_eq!(live.owner_lock, OwnerLockState::Busy);
     assert_eq!(live.overall, DiagnosticState::Pass);
     assert_eq!(live.journal_authenticity, DiagnosticState::Unknown);
@@ -107,7 +115,7 @@ fn committed_wal_reservations_and_pending_lease_are_reported_without_recovery() 
     db.execute_batch("INSERT INTO writer_locks VALUES('PRIVATE_RUN','PRIVATE_WORKSPACE','PRIVATE_SCOPE'); INSERT INTO cleanup_blocks VALUES('PRIVATE_RUN');").unwrap();
     let database = fs::read(f.root.join("runtime.sqlite3")).unwrap();
     let wal = fs::read(f.root.join("runtime.sqlite3-wal")).unwrap();
-    let report = diagnose_runtime_storage(&f.root, 101).unwrap();
+    let report = inspect_storage(&f.root, 101).unwrap();
     assert_eq!(report.overall, DiagnosticState::Warning);
     let counts = report.counts.as_ref().unwrap();
     assert_eq!(
@@ -166,7 +174,7 @@ fn old_future_and_fake_current_schemas_never_migrate() {
                 r.get::<_, u64>(0)
             })
             .unwrap();
-        let report = diagnose_runtime_storage(&f.root, 100).unwrap();
+        let report = inspect_storage(&f.root, 100).unwrap();
         assert_eq!(report.schema_layout, expected);
         assert!(report.counts.is_none());
         assert!(report.leases.is_none());
@@ -190,7 +198,7 @@ fn broken_chain_and_foreign_keys_fail_separately_without_echoing_data() {
     let db = f.db();
     run(&db);
     db.execute("INSERT INTO events VALUES(1,'PRIVATE_RUN','PRIVATE_KIND','\"running\"','PRIVATE_DETAIL','','bad')",[]).unwrap();
-    let report = diagnose_runtime_storage(&f.root, 100).unwrap();
+    let report = inspect_storage(&f.root, 100).unwrap();
     assert_eq!(report.overall, DiagnosticState::Fail);
     assert_eq!(report.journal_integrity, DiagnosticState::Fail);
     assert_eq!(
@@ -203,7 +211,7 @@ fn broken_chain_and_foreign_keys_fail_separately_without_echoing_data() {
     )
     .unwrap();
     assert_eq!(
-        diagnose_runtime_storage(&f.root, 100)
+        inspect_storage(&f.root, 100)
             .unwrap()
             .database
             .unwrap()
@@ -216,24 +224,21 @@ fn broken_chain_and_foreign_keys_fail_separately_without_echoing_data() {
 fn missing_paths_are_not_created_and_links_or_broad_modes_are_rejected() {
     let f = Fixture::new();
     let absent = f.root.join("absent");
-    assert!(diagnose_runtime_storage(&absent, 0).is_err());
+    assert!(inspect_storage(&absent, 0).is_err());
     assert!(!absent.exists());
     let alias = f.root.with_file_name("alias");
     symlink(&f.root, &alias).unwrap();
-    assert!(matches!(
-        diagnose_runtime_storage(&alias, 0),
-        Err(DoctorError::Path)
-    ));
+    assert!(matches!(inspect_storage(&alias, 0), Err(DoctorError::Path)));
     let db = f.root.join("runtime.sqlite3");
     fs::set_permissions(&db, fs::Permissions::from_mode(0o644)).unwrap();
     assert!(matches!(
-        diagnose_runtime_storage(&f.root, 0),
+        inspect_storage(&f.root, 0),
         Err(DoctorError::Path)
     ));
     fs::set_permissions(&db, fs::Permissions::from_mode(0o600)).unwrap();
     fs::hard_link(&db, f.root.join("alias.sqlite3")).unwrap();
     assert!(matches!(
-        diagnose_runtime_storage(&f.root, 0),
+        inspect_storage(&f.root, 0),
         Err(DoctorError::Path)
     ));
 }
@@ -253,7 +258,7 @@ fn sidecar_symlinks_and_fifo_are_refused_without_blocking() {
             symlink(f.root.join("runtime.sqlite3"), &path).unwrap();
         }
         assert!(matches!(
-            diagnose_runtime_storage(&f.root, 0),
+            inspect_storage(&f.root, 0),
             Err(DoctorError::Path)
         ));
     }
@@ -268,16 +273,12 @@ fn missing_and_held_lease_observations_do_not_resolve_cleanup() {
     let file = fs::File::open(&path).unwrap();
     let _lock = nix::fcntl::Flock::lock(file, nix::fcntl::FlockArg::LockExclusiveNonblock).unwrap();
     assert_eq!(
-        diagnose_runtime_storage(&f.root, 100)
-            .unwrap()
-            .leases
-            .unwrap()
-            .held,
+        inspect_storage(&f.root, 100).unwrap().leases.unwrap().held,
         1
     );
     fs::remove_file(&path).unwrap();
     assert_eq!(
-        diagnose_runtime_storage(&f.root, 100)
+        inspect_storage(&f.root, 100)
             .unwrap()
             .leases
             .unwrap()
@@ -297,11 +298,11 @@ fn many_small_rows_are_inspected_and_snapshot_size_is_the_bound() {
     let f = Fixture::new();
     let db = f.db();
     db.execute_batch("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<4097) INSERT INTO runs SELECT CAST(i AS TEXT),'p','n','{}' FROM n;").unwrap();
-    let report = diagnose_runtime_storage(&f.root, 100).unwrap();
+    let report = inspect_storage(&f.root, 100).unwrap();
     assert_eq!(report.counts.unwrap().runs, 4097);
     // Rows under the per-field cap can still exceed the 4 MiB snapshot cap.
     db.execute_batch("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<100) INSERT INTO runs SELECT 'big'||i,'p','n',zeroblob(60000) FROM n;").unwrap();
-    let report = serde_json::to_value(diagnose_runtime_storage(&f.root, 100).unwrap()).unwrap();
+    let report = serde_json::to_value(inspect_storage(&f.root, 100).unwrap()).unwrap();
     assert_eq!(report["overall"], "unknown");
     assert_eq!(
         report["partial_reason"],
@@ -321,7 +322,7 @@ fn inspecting_does_not_release_same_process_sqlite_writer_locks() {
     run(&db);
     db.execute_batch("BEGIN IMMEDIATE; INSERT INTO control_requests VALUES('PRIVATE_RUN',1);")
         .unwrap();
-    let report = diagnose_runtime_storage(&f.root, 100).unwrap();
+    let report = inspect_storage(&f.root, 100).unwrap();
     assert_eq!(report.counts.unwrap().events, 0);
     let child = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "sqlite_writer_child", "--nocapture"])
@@ -335,7 +336,7 @@ fn inspecting_does_not_release_same_process_sqlite_writer_locks() {
     );
     db.execute_batch("ROLLBACK").unwrap();
     router_runtime::request_cancel(&f.root, "PRIVATE_RUN").unwrap();
-    let after = diagnose_runtime_storage(&f.root, 101).unwrap();
+    let after = inspect_storage(&f.root, 101).unwrap();
     assert_eq!(after.counts.unwrap().events, 1);
     assert_eq!(after.journal_integrity, DiagnosticState::Pass);
 }
@@ -373,7 +374,7 @@ fn lease_markers_and_invalid_records_never_become_cleanup_authority() {
         (b"forged-clean\n".as_slice(), false),
     ] {
         fs::write(&path, bytes).unwrap();
-        let report = diagnose_runtime_storage(&f.root, 100).unwrap();
+        let report = inspect_storage(&f.root, 100).unwrap();
         assert_eq!(report.cleanup_authority, DiagnosticState::Unknown);
         let leases = report.leases.unwrap();
         assert_eq!(leases.cleanup_marked, u64::from(expected));
@@ -392,7 +393,7 @@ fn lease_markers_and_invalid_records_never_become_cleanup_authority() {
     )
     .unwrap();
     assert_eq!(
-        diagnose_runtime_storage(&f.root, 100)
+        inspect_storage(&f.root, 100)
             .unwrap()
             .leases
             .unwrap()
@@ -409,7 +410,7 @@ fn oversized_fields_and_source_files_are_bounded() {
     db.execute("UPDATE runs SET summary=?1", ["x".repeat(65537)])
         .unwrap();
     assert!(matches!(
-        diagnose_runtime_storage(&f.root, 100),
+        inspect_storage(&f.root, 100),
         Err(DoctorError::Limit)
     ));
     drop(db);
@@ -420,7 +421,7 @@ fn oversized_fields_and_source_files_are_bounded() {
         .unwrap();
     file.set_len((router_doctor::MAX_FILE_BYTES + 1) as u64)
         .unwrap();
-    let report = serde_json::to_value(diagnose_runtime_storage(&f.root, 100).unwrap()).unwrap();
+    let report = serde_json::to_value(inspect_storage(&f.root, 100).unwrap()).unwrap();
     assert_eq!(report["overall"], "unknown");
     assert_eq!(
         report["partial_reason"],
@@ -446,7 +447,7 @@ fn snapshot_over_the_cap_through_the_wal_is_partial_while_the_main_file_is_small
     let cap = router_doctor::MAX_FILE_BYTES as u64;
     assert!(main < cap && main + wal > cap, "{main} {wal}");
     assert!(wal < router_doctor::MAX_TOTAL_BYTES as u64);
-    let report = serde_json::to_value(diagnose_runtime_storage(&f.root, 5).unwrap()).unwrap();
+    let report = serde_json::to_value(inspect_storage(&f.root, 5).unwrap()).unwrap();
     assert_eq!(report["overall"], "unknown");
     assert_eq!(
         report["partial_reason"],
@@ -471,13 +472,13 @@ fn oversized_main_file_that_is_a_link_or_broad_is_a_path_error_not_partial() {
     let db = f.root.join("runtime.sqlite3");
     fs::set_permissions(&db, fs::Permissions::from_mode(0o644)).unwrap();
     assert!(matches!(
-        diagnose_runtime_storage(&f.root, 0),
+        inspect_storage(&f.root, 0),
         Err(DoctorError::Path)
     ));
     fs::set_permissions(&db, fs::Permissions::from_mode(0o600)).unwrap();
     fs::hard_link(&db, f.root.join("alias.sqlite3")).unwrap();
     assert!(matches!(
-        diagnose_runtime_storage(&f.root, 0),
+        inspect_storage(&f.root, 0),
         Err(DoctorError::Path)
     ));
     let f = Fixture::new();
@@ -491,7 +492,7 @@ fn oversized_main_file_that_is_a_link_or_broad_is_a_path_error_not_partial() {
         .unwrap();
     symlink(&target, f.root.join("runtime.sqlite3")).unwrap();
     assert!(matches!(
-        diagnose_runtime_storage(&f.root, 0),
+        inspect_storage(&f.root, 0),
         Err(DoctorError::Path)
     ));
 }
@@ -504,7 +505,7 @@ fn database_over_the_inspection_cap_gives_a_partial_unknown_report() {
     let size = fs::metadata(f.root.join("runtime.sqlite3")).unwrap().len();
     assert!(size > router_doctor::MAX_FILE_BYTES as u64, "{size}");
     // Not a copy of a cap-sized file: a much larger database is partial too.
-    let report = serde_json::to_value(diagnose_runtime_storage(&f.root, 7).unwrap()).unwrap();
+    let report = serde_json::to_value(inspect_storage(&f.root, 7).unwrap()).unwrap();
     assert_eq!(report["overall"], "unknown");
     assert_eq!(
         report["partial_reason"],
@@ -524,7 +525,16 @@ fn database_over_the_inspection_cap_gives_a_partial_unknown_report() {
     db.execute("UPDATE runs SET summary=?1", ["x".repeat(65537)])
         .unwrap();
     assert!(matches!(
-        diagnose_runtime_storage(&f.root, 100),
+        inspect_storage(&f.root, 100),
+        Err(DoctorError::Limit)
+    ));
+}
+
+#[test]
+fn exhausted_copy_budget_is_refused_as_a_limit() {
+    let f = Fixture::new();
+    assert!(matches!(
+        diagnose_runtime_storage_within(&f.root, 100, Duration::ZERO),
         Err(DoctorError::Limit)
     ));
 }

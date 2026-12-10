@@ -6,7 +6,9 @@ use crate::{
     leases::{LeaseObservation, LeaseRecord, observe_lease},
     store,
 };
-use router_doctor::{DatabaseSnapshotReport, DoctorError, Result, diagnose_database_snapshot_with};
+use router_doctor::{
+    COPY_BUDGET, DatabaseSnapshotReport, DoctorError, Result, diagnose_database_snapshot_within,
+};
 use router_types::{DeepDoctorCode, DiagnosticState};
 use rusqlite::{Connection, OpenFlags};
 use serde::Serialize;
@@ -95,6 +97,16 @@ struct Inspection {
 /// The supplied private directory and its ancestors must be operator-controlled.
 /// No run recovery, schema migration, checkpoint or lease resolution is invoked.
 pub fn diagnose_runtime_storage(root: &Path, now: u64) -> Result<RuntimeStorageReport> {
+    diagnose_runtime_storage_within(root, now, COPY_BUDGET)
+}
+
+/// Test seam for the snapshot copy budget, see `diagnose_database_snapshot_within`.
+#[doc(hidden)]
+pub fn diagnose_runtime_storage_within(
+    root: &Path,
+    now: u64,
+    copy_budget: Duration,
+) -> Result<RuntimeStorageReport> {
     let files = files::Files::open(root)?;
     let owner_lock = files.owner()?;
     if files.database_oversized() {
@@ -114,7 +126,7 @@ pub fn diagnose_runtime_storage(root: &Path, now: u64) -> Result<RuntimeStorageR
     // (long cells, copy deadline, SQL work budget) stay `DoctorError::Limit`.
     let captured = files
         .check()
-        .and_then(|()| diagnose_database_snapshot_with(&source, inspect))
+        .and_then(|()| diagnose_database_snapshot_within(&source, copy_budget, inspect))
         .and_then(|captured| files.check().map(|()| captured));
     let (database, inspected) = match captured {
         Err(DoctorError::DatabaseTooLarge) => return Ok(partial_report(now, owner_lock)),
@@ -463,15 +475,8 @@ mod tests {
             .unwrap();
         store.append_events_for_test("run", 4096 + 200);
         assert!(store.events().unwrap().len() as u64 > 4096);
-        // The snapshot copy has a 250 ms wall-clock budget that a loaded test
-        // machine can exceed; a row cap would fail every attempt, not one.
-        let report = (0..3)
-            .find_map(|_| match diagnose_runtime_storage(&root, 1) {
-                Err(DoctorError::Limit) => None,
-                other => Some(other),
-            })
-            .expect("three consecutive Limit results")
-            .unwrap();
+        // A loaded test machine can exceed the production copy budget.
+        let report = diagnose_runtime_storage_within(&root, 1, Duration::from_secs(30)).unwrap();
         assert_eq!(report.journal_integrity, DiagnosticState::Pass);
         assert!(report.counts.unwrap().events > 4096);
     }

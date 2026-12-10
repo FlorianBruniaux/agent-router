@@ -14,7 +14,9 @@ use std::time::{Duration, Instant};
 
 const PAGES_PER_STEP: i32 = 16;
 const MAX_STEPS: usize = MAX_FILE_BYTES / 512 / PAGES_PER_STEP as usize + 1;
-const COPY_BUDGET: Duration = Duration::from_millis(250);
+/// Wall-clock bound on the snapshot copy.
+#[doc(hidden)]
+pub const COPY_BUDGET: Duration = Duration::from_millis(250);
 
 #[derive(Debug, Serialize)]
 pub struct DatabaseSnapshotReport {
@@ -42,7 +44,18 @@ pub fn diagnose_database_snapshot_with<T>(
     source: &Connection,
     inspect: impl FnOnce(&Connection, &mut usize) -> Result<T>,
 ) -> Result<(DatabaseSnapshotReport, T)> {
-    let snapshot = capture(source, COPY_BUDGET)?;
+    diagnose_database_snapshot_within(source, COPY_BUDGET, inspect)
+}
+
+/// Test seam: the copy budget is wall-clock, so a preempted test process can
+/// exceed `COPY_BUDGET` on a tiny database. Production callers use the default.
+#[doc(hidden)]
+pub fn diagnose_database_snapshot_within<T>(
+    source: &Connection,
+    copy_budget: Duration,
+    inspect: impl FnOnce(&Connection, &mut usize) -> Result<T>,
+) -> Result<(DatabaseSnapshotReport, T)> {
+    let snapshot = capture(source, copy_budget)?;
     let mut queries = 3;
     let integrity = database::inspect_connection(&snapshot, &mut queries)?;
     let (snapshot_sha256, snapshot_bytes) = fingerprint(&snapshot)?;

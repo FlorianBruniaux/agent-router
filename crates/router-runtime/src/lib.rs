@@ -72,6 +72,7 @@ pub use bubblewrap::BubblewrapSandbox;
 pub use diagnostics::{
     OwnerLockState, RuntimeLeaseObservations, RuntimeSchemaState, RuntimeStorageCounts,
     RuntimeStoragePartialReason, RuntimeStorageReport, diagnose_runtime_storage,
+    diagnose_runtime_storage_within,
 };
 pub use error::{Result, RuntimeError};
 pub use escalation::{EscalationError, EscalationProof, ReviewedAttemptBound};

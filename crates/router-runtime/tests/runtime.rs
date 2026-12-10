@@ -1411,8 +1411,10 @@ async fn explicit_artifact_dependency_allows_verifier_before_producer_verificati
     assert_eq!(rt.summary("producer").unwrap().state, RunState::Verifying);
     assert!(rt.summary("producer").unwrap().artifact_sha256.is_some());
     let verifier = f.review_node(&rt, "verifier", "verify", &contract, 0).await;
+    // Hang guard, not a speed assertion: execution time depends on runner load
+    // (2.2 s measured under CPU saturation, against a former 2 s bound).
     let outcome = tokio::time::timeout(
-        Duration::from_secs(2),
+        Duration::from_secs(60),
         rt.execute(
             rt.approve(verifier.clone(), verifier.approval_digest())
                 .unwrap(),
