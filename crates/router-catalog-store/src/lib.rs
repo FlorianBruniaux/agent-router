@@ -924,10 +924,8 @@ fn prune_oldest(state: &mut Snapshot) -> Result<usize> {
             || state.events.iter().any(|kept| {
                 matches!(&kept.review.change, CatalogChange::Activate { document_sha256: d, .. } if d == document_sha256)
             });
-        if !referenced {
-            if let Some(document) = state.documents.remove(document_sha256) {
-                freed += document.canonical_json()?.len();
-            }
+        if !referenced && let Some(document) = state.documents.remove(document_sha256) {
+            freed += document.canonical_json()?.len();
         }
     }
     state.anchor = Some(dropped.head);

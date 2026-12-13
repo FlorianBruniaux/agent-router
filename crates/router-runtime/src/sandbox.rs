@@ -193,8 +193,11 @@ impl SeatbeltSandbox {
         let denied = probe.join("denied");
         crate::stale::create_canary(&denied_read, b"synthetic-read-canary")?;
         fs::write(allowed.join("read"), b"read-control")?;
-        let profile =
-            seatbelt_profile(&[probe.clone()], &[allowed.clone()], NetworkAuthority::Deny)?;
+        let profile = seatbelt_profile(
+            std::slice::from_ref(&probe),
+            std::slice::from_ref(&allowed),
+            NetworkAuthority::Deny,
+        )?;
         let check = async {
             let mut command = checked_seatbelt_command(
                 &wrapper_hash,
@@ -587,13 +590,13 @@ mod tests {
         let cwd = root.join("real");
         let aliased = root.join("link");
         for exist in [false, true] {
-            require_canonical_paths(&[cwd.clone()], &[cwd.join("src")], exist).unwrap();
+            require_canonical_paths(std::slice::from_ref(&cwd), &[cwd.join("src")], exist).unwrap();
             assert!(matches!(
-                require_canonical_paths(&[aliased.clone()], &[], exist),
+                require_canonical_paths(std::slice::from_ref(&aliased), &[], exist),
                 Err(RuntimeError::Sandbox)
             ));
             assert!(matches!(
-                require_canonical_paths(&[cwd.clone()], &[aliased.join("src")], exist),
+                require_canonical_paths(std::slice::from_ref(&cwd), &[aliased.join("src")], exist),
                 Err(RuntimeError::Sandbox)
             ));
         }
@@ -603,7 +606,12 @@ mod tests {
         ));
         // A scope path that does not exist yet is fine for Seatbelt only.
         let fresh = cwd.join("new/dir");
-        require_canonical_paths(&[cwd.clone()], &[fresh.clone()], false).unwrap();
+        require_canonical_paths(
+            std::slice::from_ref(&cwd),
+            std::slice::from_ref(&fresh),
+            false,
+        )
+        .unwrap();
         assert!(require_canonical_paths(&[cwd], &[fresh], true).is_err());
         // A dangling symlink component is refused, not treated as missing.
         std::os::unix::fs::symlink(root.join("nowhere"), root.join("real/dangling")).unwrap();

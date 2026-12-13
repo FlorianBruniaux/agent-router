@@ -770,10 +770,10 @@ pub(crate) fn verify_policies(db: &Connection) -> Result<()> {
             return Err(FeedbackError::Integrity("missing policy events"));
         }
     }
-    if let Some(id) = setting(db, "active")? {
-        if load_artifact(db, &id)?.1 != PolicyState::Active {
-            return Err(FeedbackError::Integrity("active policy"));
-        }
+    if let Some(id) = setting(db, "active")?
+        && load_artifact(db, &id)?.1 != PolicyState::Active
+    {
+        return Err(FeedbackError::Integrity("active policy"));
     }
     Ok(())
 }

@@ -622,10 +622,10 @@ fn reject_duplicate_strings(value: &serde_json::Value) -> Result<(), CatalogErro
         serde_json::Value::Array(items) => {
             let mut seen = BTreeSet::new();
             for item in items {
-                if let Some(text) = item.as_str() {
-                    if !seen.insert(text) {
-                        return Err(error("catalog.generated.duplicate", "duplicate set entry"));
-                    }
+                if let Some(text) = item.as_str()
+                    && !seen.insert(text)
+                {
+                    return Err(error("catalog.generated.duplicate", "duplicate set entry"));
                 }
                 reject_duplicate_strings(item)?;
             }

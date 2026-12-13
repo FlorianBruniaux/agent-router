@@ -618,9 +618,8 @@ impl LinuxFiniteSupervisor {
             tokio::select! {
                 value=&mut capture=>break value,
                 _=tokio::time::sleep(Duration::from_millis(25))=>{
-                    if let Ok(meta)=fs::metadata(control.join("heartbeat")) {
-                        if samples.len()<64 { samples.push(meta.len()); }
-                    }
+                    if let Ok(meta)=fs::metadata(control.join("heartbeat"))
+                        && samples.len()<64 { samples.push(meta.len()); }
                 }
             }
         };

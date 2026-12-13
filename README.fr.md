@@ -22,7 +22,7 @@ Un routage expérimental, local et explicable pour Claude Code et Codex.
   <a href="https://github.com/FlorianBruniaux/agent-router/actions/workflows/ci.yml"><img src="https://github.com/FlorianBruniaux/agent-router/actions/workflows/ci.yml/badge.svg?branch=main" alt="Qualité Rust et détection de secrets" /></a>
   <a href="https://github.com/FlorianBruniaux/agent-router/actions/workflows/runtime-linux.yml"><img src="https://github.com/FlorianBruniaux/agent-router/actions/workflows/runtime-linux.yml/badge.svg?branch=main" alt="Tests canary du runtime Linux" /></a>
   <a href="https://github.com/FlorianBruniaux/agent-router/actions/workflows/dependency-audit.yml"><img src="https://github.com/FlorianBruniaux/agent-router/actions/workflows/dependency-audit.yml/badge.svg?branch=main" alt="Audit RustSec des dépendances" /></a>
-  <a href="rust-toolchain.toml"><img src="https://img.shields.io/badge/Rust-1.85%2B-dc7336?logo=rust" alt="Rust 1.85 ou plus récent" /></a>
+  <a href="rust-toolchain.toml"><img src="https://img.shields.io/badge/Rust-1.100%2B-dc7336?logo=rust" alt="Rust 1.100 ou plus récent" /></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache--2.0-597ee5" alt="Apache License 2.0" /></a>
   <a href="#hosts-supportés"><img src="https://img.shields.io/badge/Runtime-macOS%20%7C%20Linux-597ee5" alt="Runtime : macOS et Linux" /></a>
 </p>
@@ -193,7 +193,7 @@ ni configuration globale.
 ### Compiler depuis les sources
 
 Le [guide d'installation](docs/install.fr.md) couvre les prérequis, les features de build optionnelles,
-la release locale vérifiable et la désinstallation. Il faut Rust 1.85 ou plus récent. Le dépôt épingle la toolchain de développement dans
+la release locale vérifiable et la désinstallation. Il faut Rust 1.100 ou plus récent. Le dépôt épingle la toolchain de développement dans
 [`rust-toolchain.toml`](rust-toolchain.toml). Le dépôt est public
 depuis le 28 octobre 2026 ; le snapshot public du cœur est une distribution séparée.
 

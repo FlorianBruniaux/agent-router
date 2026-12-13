@@ -6,8 +6,8 @@ pushes to `main` and `codex/**`, a weekly schedule, and manual dispatch. The
 weekly run detects advisories added after the last code change.
 
 It installs `cargo-audit` 0.22.2 using Rust 1.88.0 in the CI job only. That
-version requires Rust 1.88, while the product toolchain remains pinned to Rust
-1.85. The tool is installed under the runner's temporary directory and invoked
+version requires Rust 1.88, independently of the product toolchain, which is
+pinned to Rust 1.100.1. The tool is installed under the runner's temporary directory and invoked
 by its explicit path. A fresh `CARGO_HOME` and explicit `--db` path prevent
 reuse of a previously cached advisory database. The workflow passes
 `--file Cargo.lock` so the audit reads the checked-in lockfile directly, and
@@ -26,6 +26,8 @@ modify dependency files.
 On `main` after #269 to #271, the workflow reported one finding, RUSTSEC-2026-0459 on `libsqlite3-sys` 0.37.0. The advisory (read in the advisory database) says SQLite before 3.54.0 can return uninitialized page-cache memory when a process opens a database file together with a sibling write-ahead-log file whose page size differs; the vector is local and needs the victim to open the files. `libsqlite3-sys` 0.39.0 bundles the fixed SQLite and comes with `rusqlite` 0.41, which declares Rust 1.89, while the product toolchain is pinned to Rust 1.85. Since 2026-12-04 (#275), the workflow and `scripts/check-local.py` ignore this advisory until the toolchain bump in #274. The affected version stays in the build.
 
 Raising the toolchain is a separate decision. The Linux finite client uses a hardcoded Rust 1.85.1 compiler path (`finite_client/tools_state.rs`, `finite_tools/exec.rs`, `bin/finite-codex-client.rs`), the retained build records use a local `rust:1.85.1-bookworm` image, and `scripts/package-binary.py` accepts only release 1.85.1. Whether `agent-router` opens a store or `-wal` file that a less trusted party could have written was not traced.
+
+Resolved by #274: the product toolchain is Rust 1.100.1, `rusqlite` 0.41.1 bundles SQLite 3.54.1, and the ignore is removed from the workflow and `scripts/check-local.py`. The paragraphs above are the dated record.
 
 ## Evidence boundary
 

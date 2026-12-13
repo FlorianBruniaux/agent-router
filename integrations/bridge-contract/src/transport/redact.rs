@@ -331,7 +331,7 @@ fn base64_forms(value: &[u8], alphabet: &[u8; 64], out: &mut Vec<Vec<u8>>) {
         let mut input = vec![0u8; shift];
         input.extend_from_slice(value);
         let encoded = base64(&input, alphabet);
-        let end = encoded.len() - usize::from((shift + value.len()) % 3 != 0);
+        let end = encoded.len() - usize::from(!(shift + value.len()).is_multiple_of(3));
         if end > skip {
             out.push(encoded[skip..end].to_vec());
         }

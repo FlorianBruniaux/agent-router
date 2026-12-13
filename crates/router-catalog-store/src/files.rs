@@ -236,10 +236,10 @@ mod unix {
             file.write_all(bytes).map_err(io(Operation::Write))?;
             file.sync_all().map_err(io(Operation::Fsync))?;
             // Recheck the preimage after staging before the sole publication.
-            if let Some(expected) = expected {
-                if self.read()? != expected {
-                    return Err(StoreError::Conflict);
-                }
+            if let Some(expected) = expected
+                && self.read()? != expected
+            {
+                return Err(StoreError::Conflict);
             }
             // The named directory and lock must still be the ones this guard
             // holds when the state is published, not only when it was locked.

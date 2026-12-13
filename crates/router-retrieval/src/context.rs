@@ -125,17 +125,16 @@ impl MetadataEnvelopeV3 {
                 }
             }
             signal.history.validate()?;
-            if let Signal::Observed { value, .. } = &signal.history {
-                if value.attempts > MAX_HISTORY_SAMPLES
+            if let Signal::Observed { value, .. } = &signal.history
+                && (value.attempts > MAX_HISTORY_SAMPLES
                     || value.verified_successes > value.attempts
                     || value.transport_successes > value.attempts
                     || value
                         .language
                         .as_ref()
-                        .is_some_and(|v| !fusion::valid_identifier(v))
-                {
-                    return Err(RetrievalError::Invalid("history sample counts or language"));
-                }
+                        .is_some_and(|v| !fusion::valid_identifier(v)))
+            {
+                return Err(RetrievalError::Invalid("history sample counts or language"));
             }
         }
         index::hash_document(&(&self.metadata, &self.signals))?;
@@ -745,12 +744,11 @@ fn context_abstention(
     let Some(first) = candidates.first() else {
         return Some(Abstention::NoMatches);
     };
-    if let Some(lexical) = &first.lexical {
-        if lexical.bm25_micros < query.query.policy.minimum_score_micros
-            || lexical.coverage_micros < query.query.policy.minimum_coverage_micros
-        {
-            return Some(Abstention::WeakMatch);
-        }
+    if let Some(lexical) = &first.lexical
+        && (lexical.bm25_micros < query.query.policy.minimum_score_micros
+            || lexical.coverage_micros < query.query.policy.minimum_coverage_micros)
+    {
+        return Some(Abstention::WeakMatch);
     }
     if let Some(second) = candidates.get(1) {
         let lexical_only = first
@@ -760,13 +758,12 @@ fn context_abstention(
             .chain(&second.fusion.sources)
             .all(|s| s.source == "bm25");
         if lexical_only {
-            if let (Some(a), Some(b)) = (&first.lexical, &second.lexical) {
-                if u128::from(a.bm25_micros.saturating_sub(b.bm25_micros)) * 1_000_000
+            if let (Some(a), Some(b)) = (&first.lexical, &second.lexical)
+                && u128::from(a.bm25_micros.saturating_sub(b.bm25_micros)) * 1_000_000
                     <= u128::from(a.bm25_micros)
                         * u128::from(query.query.policy.ambiguity_margin_micros)
-                {
-                    return Some(Abstention::Ambiguous);
-                }
+            {
+                return Some(Abstention::Ambiguous);
             }
         } else {
             // Canonical tie ordering gives equal source scores different ranks;

@@ -346,12 +346,12 @@ fn native_sigkill_retains_host_cleanup_authority_and_committed_allocation() {
     ));
     let until = Instant::now() + Duration::from_secs(8);
     let heartbeat = loop {
-        if let Ok(run) = router_runtime::observe(&f.store, RUN_ID) {
-            if let Some(path) = run.worktree {
-                let path = std::path::PathBuf::from(path).join("src/heartbeat");
-                if fs::metadata(&path).is_ok_and(|m| m.len() > 0) {
-                    break path;
-                }
+        if let Ok(run) = router_runtime::observe(&f.store, RUN_ID)
+            && let Some(path) = run.worktree
+        {
+            let path = std::path::PathBuf::from(path).join("src/heartbeat");
+            if fs::metadata(&path).is_ok_and(|m| m.len() > 0) {
+                break path;
             }
         }
         assert!(Instant::now() < until, "worker never emitted heartbeat");

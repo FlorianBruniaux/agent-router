@@ -402,7 +402,7 @@ def run_build(source: dict[str, bytes], vendor_root: Path, run_root: Path, cargo
     rustc_version = subprocess.run([str(rustc), "-Vv"], capture_output=True, env=env, timeout=10, check=True).stdout.decode()
     cargo_version = subprocess.run([str(cargo), "-Vv"], capture_output=True, env=env, timeout=10, check=True).stdout.decode()
     rustc_host = next((line.split(": ", 1)[1] for line in rustc_version.splitlines() if line.startswith("host: ")), None)
-    if "release: 1.85.1" not in rustc_version or not cargo_version.startswith("cargo 1.85.1 "):
+    if "release: 1.100.1" not in rustc_version or not cargo_version.startswith("cargo 1.100.1 "):
         raise PackageError("toolchain.version_mismatch")
     if target != rustc_host:
         raise PackageError("target.must_match_native_host")
@@ -597,7 +597,7 @@ def main() -> int:
         rustc_details = subprocess.run([str(rustc_binary), "-Vv"], capture_output=True, timeout=10, check=True).stdout.decode()
         cargo_details = subprocess.run([str(cargo_binary), "-Vv"], capture_output=True, timeout=10, check=True).stdout.decode()
         host_target = next((line.split(": ", 1)[1] for line in rustc_details.splitlines() if line.startswith("host: ")), None)
-        if "release: 1.85.1" not in rustc_details or not cargo_details.startswith("cargo 1.85.1 "):
+        if "release: 1.100.1" not in rustc_details or not cargo_details.startswith("cargo 1.100.1 "):
             raise PackageError("toolchain.version_mismatch")
         if args.target != host_target:
             raise PackageError("target.must_match_native_host")

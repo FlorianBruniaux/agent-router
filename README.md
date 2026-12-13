@@ -22,7 +22,7 @@ Experimental, local and explainable routing for Claude Code and Codex.
   <a href="https://github.com/FlorianBruniaux/agent-router/actions/workflows/ci.yml"><img src="https://github.com/FlorianBruniaux/agent-router/actions/workflows/ci.yml/badge.svg?branch=main" alt="Rust quality and secret checks" /></a>
   <a href="https://github.com/FlorianBruniaux/agent-router/actions/workflows/runtime-linux.yml"><img src="https://github.com/FlorianBruniaux/agent-router/actions/workflows/runtime-linux.yml/badge.svg?branch=main" alt="Linux runtime canaries" /></a>
   <a href="https://github.com/FlorianBruniaux/agent-router/actions/workflows/dependency-audit.yml"><img src="https://github.com/FlorianBruniaux/agent-router/actions/workflows/dependency-audit.yml/badge.svg?branch=main" alt="RustSec dependency audit" /></a>
-  <a href="rust-toolchain.toml"><img src="https://img.shields.io/badge/Rust-1.85%2B-dc7336?logo=rust" alt="Rust 1.85 or newer" /></a>
+  <a href="rust-toolchain.toml"><img src="https://img.shields.io/badge/Rust-1.100%2B-dc7336?logo=rust" alt="Rust 1.100 or newer" /></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache--2.0-597ee5" alt="Apache License 2.0" /></a>
   <a href="#host-support"><img src="https://img.shields.io/badge/Runtime-macOS%20%7C%20Linux-597ee5" alt="Runtime: macOS and Linux" /></a>
 </p>
@@ -190,7 +190,7 @@ It needs no model, host login, daemon, helper or global configuration.
 ### Build from source
 
 The [installation guide](docs/install.md) covers prerequisites, optional build
-features, the verifiable local release and uninstalling. Use Rust 1.85 or newer. The repository pins the development toolchain in
+features, the verifiable local release and uninstalling. Use Rust 1.100 or newer. The repository pins the development toolchain in
 [`rust-toolchain.toml`](rust-toolchain.toml). The repository
 is public since 2026-10-28; the public core snapshot is a separate distribution.
 

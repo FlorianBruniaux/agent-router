@@ -181,11 +181,11 @@ fn context_tools(context: Option<&super::FiniteContextPolicy>) -> Value {
         schema["dependentRequired"] =
             json!({"start_line":["max_lines"],"max_lines":["start_line"]});
     }
-    if context.is_some_and(|policy| !policy.terminal_argument_sha256.is_empty()) {
-        if let Some(tools) = catalog.as_array_mut() {
-            tools.push(json!({"name":"read_output","description":"Recover one complete raw result from this tool session.",
+    if context.is_some_and(|policy| !policy.terminal_argument_sha256.is_empty())
+        && let Some(tools) = catalog.as_array_mut()
+    {
+        tools.push(json!({"name":"read_output","description":"Recover one complete raw result from this tool session.",
                 "inputSchema":{"type":"object","properties":{"handle":{"type":"string","minLength":64,"maxLength":64,"pattern":"^[0-9a-f]{64}$"}},"required":["handle"],"additionalProperties":false}}));
-        }
     }
     catalog
 }

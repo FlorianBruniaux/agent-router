@@ -1,7 +1,8 @@
 # Bundled SQLite WAL-reset correction
 
-The four SQLite consumers pin `rusqlite = 0.39.0` with `bundled`, resolving to
-`libsqlite3-sys 0.37.0` and SQLite **3.51.3**. This replaces SQLite 3.46.0.
+The four SQLite consumers pin `rusqlite = 0.41.1` with `bundled`, resolving to
+`libsqlite3-sys 0.39.1` and SQLite **3.54.1**. The WAL-reset correction first
+arrived with SQLite 3.51.3, which replaced 3.46.0.
 The `fallible_uint` feature preserves checked `u64` and `usize` SQL conversions;
 values outside SQLite's signed integer range must fail without wrapping.
 
@@ -13,8 +14,8 @@ is open; the admission registry also supports multiple processes. Default
 automatic checkpoints remain enabled. This update does not change the schema,
 application locking or checkpoint policy.
 
-The [rusqlite 0.39.0 source documentation](https://github.com/rusqlite/rusqlite/blob/v0.39.0/README.md#notes-on-building-rusqlite-and-libsqlite3-sys)
-identifies the bundled version. `router-doctor/tests/sqlite_bundle.rs` checks the
+The `sqlite3.h` header shipped with `libsqlite3-sys 0.39.1` identifies the
+bundled version. `router-doctor/tests/sqlite_bundle.rs` checks the
 engine's actual version and source identifier through SQL, plus unsigned numeric
 boundaries and rejected writes. It does **not** reproduce the WAL-reset race.
 

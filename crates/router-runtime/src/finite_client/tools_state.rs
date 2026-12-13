@@ -41,7 +41,7 @@ fn context_review_digest(base: &str, context: Option<&FiniteContextPolicy>) -> R
         None => Ok(base.into()),
     }
 }
-const RUSTC: &str = "/usr/local/rustup/toolchains/1.85.1-aarch64-unknown-linux-gnu/bin/rustc";
+const RUSTC: &str = "/usr/local/rustup/toolchains/1.100.1-aarch64-unknown-linux-gnu/bin/rustc";
 const LINKER: &str = "/usr/bin/aarch64-linux-gnu-gcc-12";
 struct SystemProgram {
     pin: FiniteClientFile,

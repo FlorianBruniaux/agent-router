@@ -146,10 +146,10 @@ impl Coordinator {
         self.materials.lock().map_or(0, |m| m.len())
     }
     fn release_if_terminal(&self, run: &RunSummary) {
-        if run.state.terminal() {
-            if let Ok(mut materials) = self.materials.lock() {
-                materials.remove(&run.run_id);
-            }
+        if run.state.terminal()
+            && let Ok(mut materials) = self.materials.lock()
+        {
+            materials.remove(&run.run_id);
         }
     }
     pub fn register(&self, definition: &WorkflowDefinition) -> Result<()> {

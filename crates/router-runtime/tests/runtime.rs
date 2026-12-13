@@ -1733,15 +1733,15 @@ async fn native_supervisor_sigkill_recovery_waits_for_cleanup_proof() {
     for _ in 0..1_000 {
         if let Ok(root) = fs::read_to_string(temp.path().join("runtime-path")) {
             let root = PathBuf::from(root);
-            if let Ok(summary) = observe(&root, "run-1") {
-                if let Some(worktree) = summary.worktree {
-                    let heartbeat = PathBuf::from(worktree).join("src/heartbeat");
-                    if summary.state == RunState::Running
-                        && fs::metadata(&heartbeat).is_ok_and(|v| v.len() > 0)
-                    {
-                        ready = Some((root, heartbeat));
-                        break;
-                    }
+            if let Ok(summary) = observe(&root, "run-1")
+                && let Some(worktree) = summary.worktree
+            {
+                let heartbeat = PathBuf::from(worktree).join("src/heartbeat");
+                if summary.state == RunState::Running
+                    && fs::metadata(&heartbeat).is_ok_and(|v| v.len() > 0)
+                {
+                    ready = Some((root, heartbeat));
+                    break;
                 }
             }
         }
@@ -2652,15 +2652,14 @@ async fn native_version_probe_sigkill_recovery_requires_its_bound_lease() {
             let root = PathBuf::from(root);
             if observe(&root, "run-1")
                 .is_ok_and(|run| run.state == RunState::Preparing && run.attempts == 0)
+                && let Ok(files) = fs::read_dir(root.join("leases"))
             {
-                if let Ok(files) = fs::read_dir(root.join("leases")) {
-                    for file in files.filter_map(|entry| entry.ok()) {
-                        if fs::read(file.path())
-                            .is_ok_and(|bytes| bytes == b"router-runtime-lease-v1:active\n")
-                        {
-                            ready = Some((root.clone(), file.path()));
-                            break;
-                        }
+                for file in files.filter_map(|entry| entry.ok()) {
+                    if fs::read(file.path())
+                        .is_ok_and(|bytes| bytes == b"router-runtime-lease-v1:active\n")
+                    {
+                        ready = Some((root.clone(), file.path()));
+                        break;
                     }
                 }
             }

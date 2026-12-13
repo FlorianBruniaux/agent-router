@@ -10,11 +10,11 @@ fn bundled_engine_is_the_pinned_wal_reset_fixed_release() -> rusqlite::Result<()
             Ok((row.get(0)?, row.get(1)?))
         })?;
     // Checks the linked engine, not a manifest string or a WAL-reset reproducer.
-    assert_eq!(version, "3.51.3");
-    assert_eq!(rusqlite::version_number(), 3_051_003);
+    assert_eq!(version, "3.54.1");
+    assert_eq!(rusqlite::version_number(), 3_054_001);
     assert_eq!(
         source,
-        "2026-03-13 10:38:09 737ae4a34738ffa0c3ff7f9bb18df914dd1cad163f28fd6b6e114a344fe6d618"
+        "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76"
     );
     Ok(())
 }

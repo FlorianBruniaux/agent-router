@@ -55,13 +55,13 @@ pub fn diagnose_database_snapshot_within<T>(
     copy_budget: Duration,
     inspect: impl FnOnce(&Connection, &mut usize) -> Result<T>,
 ) -> Result<(DatabaseSnapshotReport, T)> {
-    let snapshot = capture(source, copy_budget)?;
+    let mut snapshot = capture(source, copy_budget)?;
     let mut queries = 3;
-    let integrity = database::inspect_connection(&snapshot, &mut queries)?;
-    let (snapshot_sha256, snapshot_bytes) = fingerprint(&snapshot)?;
+    let integrity = database::inspect_connection(&mut snapshot, &mut queries)?;
+    let (snapshot_sha256, snapshot_bytes) = fingerprint(&mut snapshot)?;
     let value = inspect(&snapshot, &mut queries)?;
     if !snapshot.is_autocommit()
-        || fingerprint(&snapshot)? != (snapshot_sha256.clone(), snapshot_bytes)
+        || fingerprint(&mut snapshot)? != (snapshot_sha256.clone(), snapshot_bytes)
     {
         return Err(DoctorError::Integrity);
     }
@@ -77,7 +77,7 @@ pub fn diagnose_database_snapshot_within<T>(
     ))
 }
 
-fn fingerprint(connection: &Connection) -> Result<(String, usize)> {
+fn fingerprint(connection: &mut Connection) -> Result<(String, usize)> {
     let bytes = connection
         .serialize("main")
         .map_err(|_| DoctorError::Read)?;

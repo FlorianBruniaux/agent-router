@@ -291,10 +291,10 @@ pub(crate) fn run(args: GuideArgs, json: bool) -> Result<Outcome, CliError> {
             &mut io::stderr().lock(),
         )?;
     }
-    if report.status == "complete" {
-        if let Some(path) = args.output_directory {
-            report.output_directory = Some(publish(&path, &report)?);
-        }
+    if report.status == "complete"
+        && let Some(path) = args.output_directory
+    {
+        report.output_directory = Some(publish(&path, &report)?);
     }
     let exit = if report.status == "complete" {
         ExitCode::SUCCESS

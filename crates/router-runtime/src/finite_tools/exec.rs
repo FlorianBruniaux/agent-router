@@ -181,7 +181,7 @@ impl ExecSandbox {
             .arg("--ro-bind").arg(&self.guard.path).arg("/tool-guard")
             .args(["--remount-ro","/","--chdir","/candidate","--","/tool-guard","--tool-exec-v1","/candidate/.scratch","--"])
             .arg(entry).args(&argv[1..]).env_clear()
-            .env("PATH","/usr/local/bin:/usr/local/rustup/toolchains/1.85.1-aarch64-unknown-linux-gnu/bin:/usr/bin:/bin")
+            .env("PATH","/usr/local/bin:/usr/local/rustup/toolchains/1.100.1-aarch64-unknown-linux-gnu/bin:/usr/bin:/bin")
             .env("HOME","/unavailable").env("TMPDIR","/candidate/.scratch").env("PYTHONDONTWRITEBYTECODE","1")
             .env("ROUTER_RUNTIME_SUPERVISION","framed-v1").env("ROUTER_RUNTIME_CONTAINMENT","pid-namespace-v1")
             .env("ROUTER_RUNTIME_LEASE",&lease);

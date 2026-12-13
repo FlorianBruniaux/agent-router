@@ -249,20 +249,20 @@ pub(crate) fn decode(
             | (Dialect::OpenCode, "tool_use") => TransportEventKind::ToolActivity,
             (Dialect::Copilot, "assistant.usage") => {
                 // Child-agent usage is separate and never proves the worker model.
-                if value.get("agentId").is_none() && value.pointer("/data/initiator").is_none() {
-                    if let Some(id) = value
+                if value.get("agentId").is_none()
+                    && value.pointer("/data/initiator").is_none()
+                    && let Some(id) = value
                         .pointer("/data/model")
                         .and_then(|v| v.as_str())
                         .filter(|id| safe_identifier(id))
-                    {
-                        let model = ModelId::parse(id).map_err(|_| AdapterError::Protocol)?;
-                        if !models.iter().any(|m: &ObservedModel| m.model == model) {
-                            models.push(ObservedModel {
-                                model,
-                                source: "supervised.copilot.assistant.usage.model".into(),
-                                source_sha256: content_digest(line),
-                            });
-                        }
+                {
+                    let model = ModelId::parse(id).map_err(|_| AdapterError::Protocol)?;
+                    if !models.iter().any(|m: &ObservedModel| m.model == model) {
+                        models.push(ObservedModel {
+                            model,
+                            source: "supervised.copilot.assistant.usage.model".into(),
+                            source_sha256: content_digest(line),
+                        });
                     }
                 }
                 TransportEventKind::Ignored

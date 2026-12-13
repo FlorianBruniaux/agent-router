@@ -351,16 +351,16 @@ async fn late_cancellation(clean: bool, overflow: bool) -> RuntimeError {
                     .ok()
                     .and_then(|value| value.parse::<i32>().ok())
                     .and_then(Pid::from_raw);
-                if let Some(pid) = pid {
-                    if matches!(
+                if let Some(pid) = pid
+                    && matches!(
                         waitid(
                             WaitId::Pid(pid),
                             WaitIdOptions::EXITED | WaitIdOptions::NOHANG | WaitIdOptions::NOWAIT
                         ),
                         Err(rustix::io::Errno::CHILD)
-                    ) {
-                        break;
-                    }
+                    )
+                {
+                    break;
                 }
                 tokio::time::sleep(Duration::from_millis(1)).await;
             }

@@ -63,10 +63,10 @@ fn main() -> std::process::ExitCode {
         {
             bytes.clear();
         }
-        if let Some(output) = hook::run(&args.root, host, &bytes) {
-            if let Ok(text) = serde_json::to_string(&output) {
-                println!("{text}");
-            }
+        if let Some(output) = hook::run(&args.root, host, &bytes)
+            && let Ok(text) = serde_json::to_string(&output)
+        {
+            println!("{text}");
         }
         return std::process::ExitCode::SUCCESS;
     }

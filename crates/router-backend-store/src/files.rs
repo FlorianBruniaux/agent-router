@@ -142,10 +142,10 @@ mod unix {
             file.write_all(bytes).map_err(|_| StoreError::Io)?;
             file.sync_all().map_err(|_| StoreError::Io)?;
             // Recheck the preimage after staging before the sole publication.
-            if let Some(expected) = expected {
-                if self.read()? != expected {
-                    return Err(StoreError::Conflict);
-                }
+            if let Some(expected) = expected
+                && self.read()? != expected
+            {
+                return Err(StoreError::Conflict);
             }
             publish(
                 || {

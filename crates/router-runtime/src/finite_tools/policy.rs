@@ -961,10 +961,10 @@ impl Engine {
                 .map(|s| content_digest(s.as_bytes()));
         }
         let admitted_bytes = result.stdout.len() + result.stderr.len();
-        if name == "exec" {
-            if let Some(presented) = self.present(args, &result) {
-                result = presented;
-            }
+        if name == "exec"
+            && let Some(presented) = self.present(args, &result)
+        {
+            result = presented;
         }
         let value = serde_json::to_value(&result).map_err(|_| "policy.result")?;
         if self.context_policy.is_some() {

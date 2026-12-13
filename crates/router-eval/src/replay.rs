@@ -557,8 +557,8 @@ fn validate_input(input: &ReplayInput) -> Result<()> {
             return Err(EvalError::Limit("recorded phase observations"));
         }
     }
-    if let Some(label) = &input.label {
-        if label.expected_candidate_ids.len() > 256
+    if let Some(label) = &input.label
+        && (label.expected_candidate_ids.len() > 256
             || label.expected_candidate_ids.iter().any(|id| !text(id))
             || label.expect_abstention != label.expected_candidate_ids.is_empty()
             || label.expected_candidate_ids.iter().any(|id| {
@@ -572,10 +572,9 @@ fn validate_input(input: &ReplayInput) -> Result<()> {
             || label
                 .evidence_sha256
                 .as_ref()
-                .is_some_and(|digest| !valid_hash(digest))
-        {
-            return Err(EvalError::Invalid("case label"));
-        }
+                .is_some_and(|digest| !valid_hash(digest)))
+    {
+        return Err(EvalError::Invalid("case label"));
     }
     Ok(())
 }

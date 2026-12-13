@@ -246,7 +246,7 @@ fn build(observation: &RunObservationV3, events: &[RuntimeEvent]) -> Result<RunT
                 phase: *phase,
                 events: entries.iter().filter(|e| e.phase == *phase).count() as u32,
                 first_sequence: first,
-                last_sequence: own.last().map(|e| e.sequence).or(first),
+                last_sequence: own.next_back().map(|e| e.sequence).or(first),
             }
         })
         .collect();

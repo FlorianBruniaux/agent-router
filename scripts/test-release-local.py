@@ -84,8 +84,8 @@ class LocalReleaseTests(unittest.TestCase):
             "source_manifest_sha256": sha(source["DISTRIBUTION.json"]),
             "lock_sha256": sha(source["Cargo.lock"]),
             "vendor_sha256": "c" * 64,
-            "cargo_version": "cargo 1.85.1 fixture",
-            "rustc_version": "rustc 1.85.1 fixture",
+            "cargo_version": "cargo 1.100.1 fixture",
+            "rustc_version": "rustc 1.100.1 fixture",
             "cargo_binary_sha256": "1" * 64,
             "rustc_binary_sha256": "2" * 64,
             "c_compiler": "clang fixture",
@@ -196,8 +196,8 @@ class LocalReleaseTests(unittest.TestCase):
     def test_verbose_toolchain_observations_prepare_sign_and_verify(self):
         # Synthetic harness fixture matches the real package-binary -Vv format.
         versions = {
-            "cargo_version": "cargo 1.85.1 (d73d2caf9 2024-12-31)\nrelease: 1.85.1\nhost: aarch64-apple-darwin\n",
-            "rustc_version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\nrelease: 1.85.1\nLLVM version: 19.1.7\n",
+            "cargo_version": "cargo 1.100.1 (d73d2caf9 2024-12-31)\nrelease: 1.100.1\nhost: aarch64-apple-darwin\n",
+            "rustc_version": "rustc 1.100.1 (4eb161250 2025-03-15)\nbinary: rustc\nrelease: 1.100.1\nLLVM version: 19.1.7\n",
         }
         self.candidate, self.candidate_sha = self.make_candidate(versions=versions)
         self.signed_preparation()
@@ -211,10 +211,10 @@ class LocalReleaseTests(unittest.TestCase):
 
     def test_verbose_toolchain_rejects_private_tail_controls_and_oversized_values(self):
         invalid = [
-            "", "\ncargo 1.85.1", "cargo 1.85.1\r\nrelease: 1.85.1",
-            "cargo 1.85.1\nsecret\0value", "cargo 1.85.1\n" + "x" * 4096,
-            "cargo 1.85.1\npath: /Users/tester/private",
-            "cargo 1.85.1\npath: /private/tmp/build",
+            "", "\ncargo 1.100.1", "cargo 1.100.1\r\nrelease: 1.100.1",
+            "cargo 1.100.1\nsecret\0value", "cargo 1.100.1\n" + "x" * 4096,
+            "cargo 1.100.1\npath: /Users/tester/private",
+            "cargo 1.100.1\npath: /private/tmp/build",
         ]
         for value in invalid:
             with self.subTest(value=value):

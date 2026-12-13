@@ -423,11 +423,8 @@ fn every_ece_boundary_is_left_closed_and_one_is_in_the_last_bin() {
         })
         .collect();
     let report = evaluate_metrics(&cohort(&records, &predictions), &records).unwrap();
-    for n in 0..10 {
-        assert_eq!(
-            report.calibration.bins[n].known_pairs,
-            if n == 9 { 2 } else { 1 }
-        );
+    for (n, bin) in report.calibration.bins.iter().enumerate().take(10) {
+        assert_eq!(bin.known_pairs, if n == 9 { 2 } else { 1 });
     }
     assert_eq!(report.calibration.known_pairs, 11);
 }
@@ -483,7 +480,7 @@ fn duplicate_missing_extra_or_swapped_case_records_are_rejected() {
     let b = seal(input("b", 2, Some(2), ObservedOutcome::Failed));
     let records = vec![a.clone(), b.clone()];
     let c = cohort(&records, &[None, None]);
-    assert!(evaluate_metrics(&c, &[a.clone()]).is_err());
+    assert!(evaluate_metrics(&c, std::slice::from_ref(&a)).is_err());
     assert!(evaluate_metrics(&c, &[a.clone(), b.clone(), b]).is_err());
     assert!(evaluate_metrics(&c, &[a.clone(), a]).is_err());
     let mut duplicate = c.clone();
