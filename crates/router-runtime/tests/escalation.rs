@@ -382,18 +382,13 @@ fn account(runtime: &Runtime, pending: &PendingRun, amount: u64) {
 }
 async fn native_supervisor(fixture: &Fixture) -> ResourceSupervisor<impl SandboxSupervisor> {
     let test_binary = std::env::current_exe().unwrap();
-    let helper = fs::canonicalize(
-        test_binary
-            .parent()
-            .unwrap()
-            .parent()
-            .unwrap()
-            .join(format!(
-                "router-sandbox-helper{}",
-                std::env::consts::EXE_SUFFIX
-            )),
-    )
-    .unwrap();
+    let name = format!("router-sandbox-helper{}", std::env::consts::EXE_SUFFIX);
+    let helper = test_binary
+        .ancestors()
+        .map(|dir| dir.join(&name))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
+    let helper = fs::canonicalize(helper).unwrap();
     let root = fs::canonicalize(fixture.temp.path()).unwrap();
     let programs = BTreeMap::from([("/bin/sh".into(), fs::canonicalize("/bin/sh").unwrap())]);
     #[cfg(target_os = "macos")]

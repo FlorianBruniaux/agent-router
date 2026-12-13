@@ -840,11 +840,10 @@ async fn native_sandbox_plan_execute_verify_handoff() {
     let root = fs::canonicalize(f.temp.path()).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     let program = fs::canonicalize("/bin/sh").unwrap();
     #[cfg(target_os = "macos")]
     let wrapper = Path::new("/usr/bin/sandbox-exec");

@@ -520,11 +520,10 @@ async fn native_resource_helper_and_seatbelt_execute_only_the_isolated_scope() {
     let root = fs::canonicalize(fixture.temp.path()).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     let program = fs::canonicalize("/bin/sh").unwrap();
     let hashes = expected_hashes(&[&helper, &program, Path::new("/usr/bin/sandbox-exec")]);
     let sandbox = SeatbeltSandbox::probe_expected(
@@ -1667,11 +1666,10 @@ async fn native_supervisor_sigkill_recovery_waits_for_cleanup_proof() {
         let pending = fixture.review(&runtime).await;
         let helper = std::env::current_exe()
             .unwrap()
-            .parent()
-            .unwrap()
-            .parent()
-            .unwrap()
-            .join("router-sandbox-helper");
+            .ancestors()
+            .map(|dir| dir.join("router-sandbox-helper"))
+            .find(|path| path.is_file())
+            .expect("build router-sandbox-helper first");
         let root = fs::canonicalize(fixture.temp.path()).unwrap();
         #[cfg(target_os = "macos")]
         let sandbox = SeatbeltSandbox::probe(
@@ -2399,11 +2397,10 @@ async fn native_activated_secondary_with_asset_gate_executes_under_real_sandbox(
     let root = fs::canonicalize(f.temp.path()).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     let program = fs::canonicalize("/bin/sh").unwrap();
     #[cfg(target_os = "macos")]
     let wrapper = Path::new("/usr/bin/sandbox-exec");
@@ -2573,11 +2570,10 @@ async fn native_version_probe_sigkill_recovery_requires_its_bound_lease() {
         fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
         let helper = std::env::current_exe()
             .unwrap()
-            .parent()
-            .unwrap()
-            .parent()
-            .unwrap()
-            .join("router-sandbox-helper");
+            .ancestors()
+            .map(|dir| dir.join("router-sandbox-helper"))
+            .find(|path| path.is_file())
+            .expect("build router-sandbox-helper first");
         #[cfg(target_os = "macos")]
         let wrapper = Path::new("/usr/bin/sandbox-exec");
         #[cfg(target_os = "linux")]
@@ -2775,11 +2771,10 @@ async fn native_durable_cancel_during_version_probe_waits_for_cleanup_and_never_
     fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     #[cfg(target_os = "macos")]
     let wrapper = Path::new("/usr/bin/sandbox-exec");
     #[cfg(target_os = "linux")]
