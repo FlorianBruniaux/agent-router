@@ -3378,7 +3378,8 @@ async fn proof_changed_during_native_version_probe(expire: bool) {
         main_started: fixture.temp.path().join("main-must-not-start"),
     };
     let mutate = async {
-        tokio::time::timeout(Duration::from_secs(3), async {
+        // Hang guard, not a speed assertion: process start depends on runner load.
+        tokio::time::timeout(Duration::from_secs(60), async {
             while !supervisor.started.exists() {
                 tokio::time::sleep(Duration::from_millis(10)).await;
             }
@@ -3573,7 +3574,8 @@ async fn attestation_changed_during_native_version_probe(change: AttestationChan
         main_started: fixture.temp.path().join("attested-main-must-not-start"),
     };
     let mutate = async {
-        tokio::time::timeout(Duration::from_secs(3), async {
+        // Hang guard, not a speed assertion: process start depends on runner load.
+        tokio::time::timeout(Duration::from_secs(60), async {
             while !supervisor.started.exists() {
                 tokio::time::sleep(Duration::from_millis(10)).await;
             }
