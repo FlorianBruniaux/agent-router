@@ -168,10 +168,10 @@ pub fn calculate_supplied_usage_pricing(
         if observation.cost_microusd.is_some() {
             return Err(invalid("supplied pricing cost already present"));
         }
-        if let Some(previous) = unique.insert(&row.key, row) {
-            if previous != row {
-                return Err(invalid("supplied pricing duplicate conflict"));
-            }
+        if let Some(previous) = unique.insert(&row.key, row)
+            && previous != row
+        {
+            return Err(invalid("supplied pricing duplicate conflict"));
         }
     }
     let mut costs = BTreeMap::new();

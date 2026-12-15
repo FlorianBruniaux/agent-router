@@ -126,8 +126,8 @@ impl PhaseRouter {
             .map(|entry| (entry.key(), entry.clone()))
             .collect();
         let trust = entries
-            .iter()
-            .filter_map(|(key, _)| {
+            .keys()
+            .filter_map(|key| {
                 retrieval_kind(key.kind).and_then(|kind| {
                     index
                         .asset(kind, &key.id)

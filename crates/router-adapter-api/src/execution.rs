@@ -898,23 +898,21 @@ pub fn decode_transport(
                 if native_root_event(&value)
                     && value.pointer("/message/role").and_then(|v| v.as_str()) == Some("assistant")
                     && value.pointer("/message/type").and_then(|v| v.as_str()) == Some("message")
-                {
-                    if let Some(model) = value
+                    && let Some(model) = value
                         .pointer("/message/model")
                         .and_then(|v| v.as_str())
                         .filter(|id| safe_identifier(id))
+                {
+                    let model = ModelId::parse(model).map_err(|_| AdapterError::Protocol)?;
+                    if !models
+                        .iter()
+                        .any(|observed: &ObservedModel| observed.model == model)
                     {
-                        let model = ModelId::parse(model).map_err(|_| AdapterError::Protocol)?;
-                        if !models
-                            .iter()
-                            .any(|observed: &ObservedModel| observed.model == model)
-                        {
-                            models.push(ObservedModel {
-                                model,
-                                source: "supervised-native-assistant-message.model".into(),
-                                source_sha256: content_digest(line),
-                            });
-                        }
+                        models.push(ObservedModel {
+                            model,
+                            source: "supervised-native-assistant-message.model".into(),
+                            source_sha256: content_digest(line),
+                        });
                     }
                 }
                 TransportEventKind::AssistantMessage

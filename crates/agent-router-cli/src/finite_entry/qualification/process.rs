@@ -98,10 +98,10 @@ mod tests {
     fn ready_pid(path: &std::path::Path) -> i32 {
         let end = Instant::now() + Duration::from_secs(2);
         loop {
-            if let Ok(raw) = std::fs::read_to_string(path) {
-                if let Ok(pid) = raw.trim().parse() {
-                    return pid;
-                }
+            if let Ok(raw) = std::fs::read_to_string(path)
+                && let Ok(pid) = raw.trim().parse()
+            {
+                return pid;
             }
             assert!(Instant::now() < end, "child did not publish its PID");
             std::thread::sleep(Duration::from_millis(5));

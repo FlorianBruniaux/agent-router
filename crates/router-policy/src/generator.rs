@@ -1205,24 +1205,20 @@ pub fn validate_generated_plan(
                 if let GenerationSignal::Observed {
                     provenance: value, ..
                 } = signal
-                {
-                    if signal_provenance(value, source, input)?
+                    && signal_provenance(value, source, input)?
                         == GenerationEvidenceStatus::Observed
-                    {
-                        provenance.push(value.clone());
-                    }
+                {
+                    provenance.push(value.clone());
                 }
             }
             for label in [&evidence.model_family, &evidence.transport] {
                 if let GenerationLabel::Observed {
                     provenance: value, ..
                 } = label
-                {
-                    if signal_provenance(value, source, input)?
+                    && signal_provenance(value, source, input)?
                         == GenerationEvidenceStatus::Observed
-                    {
-                        provenance.push(value.clone());
-                    }
+                {
+                    provenance.push(value.clone());
                 }
             }
         }

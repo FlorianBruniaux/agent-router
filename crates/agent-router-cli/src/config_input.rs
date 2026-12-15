@@ -261,13 +261,14 @@ fn yaml_scalar(value: String) -> Result<Value, CliError> {
             .map(|n| Value::Number(n.into()))
             .map_err(|_| invalid());
     }
-    if let Some(digits) = value.strip_prefix('-') {
-        if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
-            return value
-                .parse::<i64>()
-                .map(|n| Value::Number(n.into()))
-                .map_err(|_| invalid());
-        }
+    if let Some(digits) = value.strip_prefix('-')
+        && !digits.is_empty()
+        && digits.bytes().all(|b| b.is_ascii_digit())
+    {
+        return value
+            .parse::<i64>()
+            .map(|n| Value::Number(n.into()))
+            .map_err(|_| invalid());
     }
     for (prefix, radix) in [("0x", 16), ("0o", 8)] {
         if let Some(digits) = unsigned.strip_prefix(prefix) {
@@ -282,12 +283,12 @@ fn yaml_scalar(value: String) -> Result<Value, CliError> {
     ) {
         return Err(invalid());
     }
-    if value.contains(['.', 'e', 'E']) {
-        if let Ok(number) = value.parse::<f64>() {
-            return Number::from_f64(number)
-                .map(Value::Number)
-                .ok_or_else(invalid);
-        }
+    if value.contains(['.', 'e', 'E'])
+        && let Ok(number) = value.parse::<f64>()
+    {
+        return Number::from_f64(number)
+            .map(Value::Number)
+            .ok_or_else(invalid);
     }
     Ok(Value::String(value))
 }

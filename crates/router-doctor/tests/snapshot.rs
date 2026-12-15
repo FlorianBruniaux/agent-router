@@ -259,7 +259,7 @@ fn trusted_callback_drift_and_open_transactions_are_rejected() {
 fn a_dense_valid_database_near_the_size_cap_is_not_refused_as_oversized() {
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("dense.db");
-    let source = Connection::open(&path).unwrap();
+    let mut source = Connection::open(&path).unwrap();
     source
         .execute_batch(
             "PRAGMA page_size=4096; CREATE TABLE t(id INTEGER PRIMARY KEY, a TEXT, b TEXT); \

@@ -351,16 +351,16 @@ async fn late_cancellation(clean: bool, overflow: bool) -> RuntimeError {
                     .ok()
                     .and_then(|value| value.parse::<i32>().ok())
                     .and_then(Pid::from_raw);
-                if let Some(pid) = pid {
-                    if matches!(
+                if let Some(pid) = pid
+                    && matches!(
                         waitid(
                             WaitId::Pid(pid),
                             WaitIdOptions::EXITED | WaitIdOptions::NOHANG | WaitIdOptions::NOWAIT
                         ),
                         Err(rustix::io::Errno::CHILD)
-                    ) {
-                        break;
-                    }
+                    )
+                {
+                    break;
                 }
                 tokio::time::sleep(Duration::from_millis(1)).await;
             }
@@ -388,11 +388,10 @@ async fn native_supervisor(root: &Path, script: &str) -> Box<dyn SandboxSupervis
     fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     #[cfg(target_os = "macos")]
     let wrapper = PathBuf::from("/usr/bin/sandbox-exec");
     #[cfg(target_os = "linux")]

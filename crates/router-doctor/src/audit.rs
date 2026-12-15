@@ -464,14 +464,13 @@ fn validate_projection(kind: AuditArtifactKind, projection: &AuditProjection) ->
     if !matches {
         return Err(DoctorError::Integrity);
     }
-    if let AuditProjectionData::Events(events) = &projection.data {
-        if events
+    if let AuditProjectionData::Events(events) = &projection.data
+        && events
             .total_entries
             .checked_sub(events.entries.len() as u64)
             != Some(events.omitted_entries)
-        {
-            return Err(DoctorError::Integrity);
-        }
+    {
+        return Err(DoctorError::Integrity);
     }
     // DTO string members are digest references only. Enum values have a closed
     // vocabulary through Deserialize; unknown JSON fields cannot enter the DTO.

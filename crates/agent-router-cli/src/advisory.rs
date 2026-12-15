@@ -393,6 +393,7 @@ fn identifier(value: &str) -> bool {
 }
 
 /// Where the host facts came from, before any declaration overlay.
+#[allow(clippy::large_enum_variant)] // one short-lived value per invocation
 enum HostSource {
     Declared,
     Observed(ValidatedHostObservation),

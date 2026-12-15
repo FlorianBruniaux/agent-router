@@ -59,6 +59,8 @@ async fn seatbelt(root: &Path, binary: &Path) -> SeatbeltSandbox {
     .unwrap()
 }
 
+// A runtime guard: a const assertion would break the build on other targets.
+#[allow(clippy::assertions_on_constants)]
 #[tokio::main]
 async fn main() {
     assert!(

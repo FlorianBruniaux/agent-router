@@ -520,11 +520,10 @@ async fn native_resource_helper_and_seatbelt_execute_only_the_isolated_scope() {
     let root = fs::canonicalize(fixture.temp.path()).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     let program = fs::canonicalize("/bin/sh").unwrap();
     let hashes = expected_hashes(&[&helper, &program, Path::new("/usr/bin/sandbox-exec")]);
     let sandbox = SeatbeltSandbox::probe_expected(
@@ -1667,11 +1666,10 @@ async fn native_supervisor_sigkill_recovery_waits_for_cleanup_proof() {
         let pending = fixture.review(&runtime).await;
         let helper = std::env::current_exe()
             .unwrap()
-            .parent()
-            .unwrap()
-            .parent()
-            .unwrap()
-            .join("router-sandbox-helper");
+            .ancestors()
+            .map(|dir| dir.join("router-sandbox-helper"))
+            .find(|path| path.is_file())
+            .expect("build router-sandbox-helper first");
         let root = fs::canonicalize(fixture.temp.path()).unwrap();
         #[cfg(target_os = "macos")]
         let sandbox = SeatbeltSandbox::probe(
@@ -1733,15 +1731,15 @@ async fn native_supervisor_sigkill_recovery_waits_for_cleanup_proof() {
     for _ in 0..1_000 {
         if let Ok(root) = fs::read_to_string(temp.path().join("runtime-path")) {
             let root = PathBuf::from(root);
-            if let Ok(summary) = observe(&root, "run-1") {
-                if let Some(worktree) = summary.worktree {
-                    let heartbeat = PathBuf::from(worktree).join("src/heartbeat");
-                    if summary.state == RunState::Running
-                        && fs::metadata(&heartbeat).is_ok_and(|v| v.len() > 0)
-                    {
-                        ready = Some((root, heartbeat));
-                        break;
-                    }
+            if let Ok(summary) = observe(&root, "run-1")
+                && let Some(worktree) = summary.worktree
+            {
+                let heartbeat = PathBuf::from(worktree).join("src/heartbeat");
+                if summary.state == RunState::Running
+                    && fs::metadata(&heartbeat).is_ok_and(|v| v.len() > 0)
+                {
+                    ready = Some((root, heartbeat));
+                    break;
                 }
             }
         }
@@ -2399,11 +2397,10 @@ async fn native_activated_secondary_with_asset_gate_executes_under_real_sandbox(
     let root = fs::canonicalize(f.temp.path()).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     let program = fs::canonicalize("/bin/sh").unwrap();
     #[cfg(target_os = "macos")]
     let wrapper = Path::new("/usr/bin/sandbox-exec");
@@ -2573,11 +2570,10 @@ async fn native_version_probe_sigkill_recovery_requires_its_bound_lease() {
         fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
         let helper = std::env::current_exe()
             .unwrap()
-            .parent()
-            .unwrap()
-            .parent()
-            .unwrap()
-            .join("router-sandbox-helper");
+            .ancestors()
+            .map(|dir| dir.join("router-sandbox-helper"))
+            .find(|path| path.is_file())
+            .expect("build router-sandbox-helper first");
         #[cfg(target_os = "macos")]
         let wrapper = Path::new("/usr/bin/sandbox-exec");
         #[cfg(target_os = "linux")]
@@ -2652,15 +2648,14 @@ async fn native_version_probe_sigkill_recovery_requires_its_bound_lease() {
             let root = PathBuf::from(root);
             if observe(&root, "run-1")
                 .is_ok_and(|run| run.state == RunState::Preparing && run.attempts == 0)
+                && let Ok(files) = fs::read_dir(root.join("leases"))
             {
-                if let Ok(files) = fs::read_dir(root.join("leases")) {
-                    for file in files.filter_map(|entry| entry.ok()) {
-                        if fs::read(file.path())
-                            .is_ok_and(|bytes| bytes == b"router-runtime-lease-v1:active\n")
-                        {
-                            ready = Some((root.clone(), file.path()));
-                            break;
-                        }
+                for file in files.filter_map(|entry| entry.ok()) {
+                    if fs::read(file.path())
+                        .is_ok_and(|bytes| bytes == b"router-runtime-lease-v1:active\n")
+                    {
+                        ready = Some((root.clone(), file.path()));
+                        break;
                     }
                 }
             }
@@ -2776,11 +2771,10 @@ async fn native_durable_cancel_during_version_probe_waits_for_cleanup_and_never_
     fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
     let helper = std::env::current_exe()
         .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("router-sandbox-helper");
+        .ancestors()
+        .map(|dir| dir.join("router-sandbox-helper"))
+        .find(|path| path.is_file())
+        .expect("build router-sandbox-helper first");
     #[cfg(target_os = "macos")]
     let wrapper = Path::new("/usr/bin/sandbox-exec");
     #[cfg(target_os = "linux")]

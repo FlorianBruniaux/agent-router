@@ -172,10 +172,10 @@ mod unix {
             .map_err(|_| CacheError::Io)?;
             for entry in Dir::read_from(handle).map_err(|_| CacheError::Io)? {
                 let entry = entry.map_err(|_| CacheError::Io)?;
-                if let Ok(name) = entry.file_name().to_str() {
-                    if !visit(name) {
-                        break;
-                    }
+                if let Ok(name) = entry.file_name().to_str()
+                    && !visit(name)
+                {
+                    break;
                 }
             }
             Ok(())
@@ -204,11 +204,11 @@ mod unix {
                 let Some(key) = name.strip_suffix(".json") else {
                     continue;
                 };
-                if let Ok(Some(bytes)) = self.read(&name) {
-                    if is_stale(key, &bytes) {
-                        unlinkat(&self.directory, name.as_str(), AtFlags::empty())
-                            .map_err(|_| CacheError::Io)?;
-                    }
+                if let Ok(Some(bytes)) = self.read(&name)
+                    && is_stale(key, &bytes)
+                {
+                    unlinkat(&self.directory, name.as_str(), AtFlags::empty())
+                        .map_err(|_| CacheError::Io)?;
                 }
             }
             Ok(())

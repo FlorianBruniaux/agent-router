@@ -27,7 +27,7 @@ class PackagingTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory(prefix="agent-router-package-test-")
         self.root = Path(self.directory.name).resolve()
-        self.write("rust-toolchain.toml", '[toolchain]\nchannel="1.85"\nprofile="minimal"\ncomponents=["rustfmt", "clippy"]\n')
+        self.write("rust-toolchain.toml", '[toolchain]\nchannel="1.100.1"\nprofile="minimal"\ncomponents=["rustfmt", "clippy"]\n')
 
     def tearDown(self):
         self.directory.cleanup()

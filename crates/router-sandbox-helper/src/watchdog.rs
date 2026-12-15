@@ -138,10 +138,10 @@ pub(crate) fn supervise(
         std::thread::sleep(Duration::from_millis(5));
     }
     let status = child.wait().map_err(|_| "worker_wait")?;
-    if let Ok(writer) = writer {
-        if writer.is_finished() {
-            let _ = writer.join();
-        }
+    if let Ok(writer) = writer
+        && writer.is_finished()
+    {
+        let _ = writer.join();
     }
     loop {
         match test_kill_process_group(pid) {

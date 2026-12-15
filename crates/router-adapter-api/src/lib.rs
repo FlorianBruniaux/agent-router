@@ -583,10 +583,10 @@ fn reject_duplicate_sets(value: &serde_json::Value) -> Result<(), SnapshotError>
             // serde's BTreeSet conversion can silently discard duplicates.
             let mut seen = BTreeSet::new();
             for item in items {
-                if let Some(text) = item.as_str() {
-                    if !seen.insert(text) {
-                        return Err(SnapshotError::Invalid("duplicate set entry"));
-                    }
+                if let Some(text) = item.as_str()
+                    && !seen.insert(text)
+                {
+                    return Err(SnapshotError::Invalid("duplicate set entry"));
                 }
                 reject_duplicate_sets(item)?;
             }

@@ -1546,10 +1546,9 @@ pub fn measurement_inventory(root: &Path) -> Result<router_types::FeedbackRuntim
             }
             if let Some(prior) =
                 initial_source_states.insert(source.run_id.as_str(), evidence.source_state.clone())
+                && prior != evidence.source_state
             {
-                if prior != evidence.source_state {
-                    return Err(RuntimeError::Integrity("measurement source changed"));
-                }
+                return Err(RuntimeError::Integrity("measurement source changed"));
             }
         }
         if event.kind == "attempt.started" {
@@ -1845,10 +1844,10 @@ fn verify_rows(
         {
             return Err(RuntimeError::Integrity("event chain"));
         }
-        if event.kind == AUTHORITY_ANCHOR {
-            if let Some(anchors) = anchors.as_deref_mut() {
-                anchors.push(parse_anchor(&event.detail)?);
-            }
+        if event.kind == AUTHORITY_ANCHOR
+            && let Some(anchors) = anchors.as_deref_mut()
+        {
+            anchors.push(parse_anchor(&event.detail)?);
         }
         point = ChainPoint {
             sequence: event.sequence,

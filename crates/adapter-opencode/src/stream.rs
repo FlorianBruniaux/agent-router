@@ -84,12 +84,11 @@ fn parse(
             "tool_use" => Some("tool"),
             _ => None,
         };
-        if let Some(expected) = expected {
-            if value.pointer("/part/type").and_then(|v| v.as_str()) != Some(expected)
-                || value.pointer("/part/sessionID").and_then(|v| v.as_str()) != Some(id)
-            {
-                return Err(AdapterError::Protocol);
-            }
+        if let Some(expected) = expected
+            && (value.pointer("/part/type").and_then(|v| v.as_str()) != Some(expected)
+                || value.pointer("/part/sessionID").and_then(|v| v.as_str()) != Some(id))
+        {
+            return Err(AdapterError::Protocol);
         }
         let event = match kind {
             "step_start" => {

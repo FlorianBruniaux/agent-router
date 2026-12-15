@@ -93,17 +93,17 @@ impl HostState {
             pid_namespace: false,
         };
         state.check_directories()?;
-        if program == "codex" {
-            if let Some(key) = environment.get("OPENAI_API_KEY") {
-                let mut file = fs::OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .mode(0o600)
-                    .custom_flags(nix::libc::O_NOFOLLOW)
-                    .open(state.path.join("auth.json"))?;
-                let bytes = serde_json::to_vec(&serde_json::json!({"OPENAI_API_KEY":key}))?;
-                file.write_all(&bytes)?;
-            }
+        if program == "codex"
+            && let Some(key) = environment.get("OPENAI_API_KEY")
+        {
+            let mut file = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .custom_flags(nix::libc::O_NOFOLLOW)
+                .open(state.path.join("auth.json"))?;
+            let bytes = serde_json::to_vec(&serde_json::json!({"OPENAI_API_KEY":key}))?;
+            file.write_all(&bytes)?;
         }
         Ok(Some(state))
     }
@@ -1058,7 +1058,7 @@ printf approved
         state
             .extend("claude", &cwd, &mut reads, &mut writes, &mut env)
             .unwrap();
-        assert_eq!(writes, [state.path.clone()]);
+        assert_eq!(writes, std::slice::from_ref(&state.path));
         assert_eq!(reads, [cwd, state.path.clone()]);
         assert_eq!(env["CLAUDE_CONFIG_DIR"], state.path.to_str().unwrap());
         assert!(!env.contains_key("CODEX_HOME"));

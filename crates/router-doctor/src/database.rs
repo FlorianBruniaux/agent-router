@@ -16,7 +16,7 @@ const WORK_BUDGET: std::time::Duration = std::time::Duration::from_secs(2);
 /// Inspect only the supplied connection. Callers must establish its ownership,
 /// read-only source boundary or isolated in-memory snapshot before entering.
 pub(crate) fn inspect_connection(
-    connection: &rusqlite::Connection,
+    connection: &mut rusqlite::Connection,
     queries: &mut usize,
 ) -> Result<DeepDoctorCode> {
     use rusqlite::{config::DbConfig, limits::Limit};

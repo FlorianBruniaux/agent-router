@@ -195,7 +195,8 @@ fn run_owner_inner(boot: ToolOwnerBoot) -> Result<i32, &'static str> {
         if result.is_err() {
             thread_failed.store(true, Ordering::SeqCst);
         }
-        let observed = session
+
+        session
             .terminal(&binding, result.is_ok())
             .unwrap_or_else(|_| ToolTerminal {
                 schema_version,
@@ -206,8 +207,7 @@ fn run_owner_inner(boot: ToolOwnerBoot) -> Result<i32, &'static str> {
                 halted: true,
                 output: None,
                 journal: session.journal().to_vec(),
-            });
-        observed
+            })
     });
     let mut command = Command::new(&boot.sandbox.guard.path);
     command
@@ -265,10 +265,10 @@ fn run_owner_inner(boot: ToolOwnerBoot) -> Result<i32, &'static str> {
                 boot.limits.max_exec_ms.min(5000).to_string(),
             );
     }
-    if boot.probe.is_some() {
-        if let Some(hash) = &boot.catalog_sha256 {
-            command.env("ROUTER_FINITE_PROBE_CATALOG_SHA256", hash);
-        }
+    if boot.probe.is_some()
+        && let Some(hash) = &boot.catalog_sha256
+    {
+        command.env("ROUTER_FINITE_PROBE_CATALOG_SHA256", hash);
     }
     let child = command.spawn();
     let result = (|| -> Result<i32, &'static str> {

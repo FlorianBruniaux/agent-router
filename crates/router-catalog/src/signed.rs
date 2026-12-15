@@ -879,12 +879,11 @@ pub fn seal_signed_manifest(mut manifest: SignedCatalogManifest) -> Result<Signe
                     && search.trust == entry.declared_trust
                     && signal.asset == search.key() =>
             {
-                if let router_retrieval::Signal::Observed { value, .. } = &signal.required_tools {
-                    if value.iter().collect::<BTreeSet<_>>()
+                if let router_retrieval::Signal::Observed { value, .. } = &signal.required_tools
+                    && value.iter().collect::<BTreeSet<_>>()
                         != entry.requirements.tools.iter().collect::<BTreeSet<_>>()
-                    {
-                        return Err(SignedCatalogError::Invalid);
-                    }
+                {
+                    return Err(SignedCatalogError::Invalid);
                 }
                 metadata.push(search.clone());
                 signals.push(signal.clone());
@@ -896,10 +895,10 @@ pub fn seal_signed_manifest(mut manifest: SignedCatalogManifest) -> Result<Signe
     }
     let mut edges = BTreeMap::new();
     for entry in &manifest.assets {
-        if let Some(next) = &entry.deprecated_by {
-            if next.kind != entry.payload.kind() || next == &entry.key() || !keys.contains(next) {
-                return Err(SignedCatalogError::Invalid);
-            }
+        if let Some(next) = &entry.deprecated_by
+            && (next.kind != entry.payload.kind() || next == &entry.key() || !keys.contains(next))
+        {
+            return Err(SignedCatalogError::Invalid);
         }
         edges.insert(entry.key(), entry.deprecated_by.clone());
     }

@@ -66,10 +66,10 @@ impl Cut {
 }
 impl Drop for Cut {
     fn drop(&mut self) {
-        if let Ok(slot) = self.file_limit.get_mut() {
-            if let Some(old) = slot.take() {
-                let _ = rustix::process::setrlimit(rustix::process::Resource::Fsize, old);
-            }
+        if let Ok(slot) = self.file_limit.get_mut()
+            && let Some(old) = slot.take()
+        {
+            let _ = rustix::process::setrlimit(rustix::process::Resource::Fsize, old);
         }
     }
 }

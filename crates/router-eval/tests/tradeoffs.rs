@@ -88,7 +88,7 @@ fn cohort(records: &[ReplayRecord], cells: &[bool], selected: &str) -> TradeoffC
         ],
         cases: records
             .iter()
-            .zip(cells.chunks_exact(2))
+            .zip(cells.as_chunks::<2>().0)
             .map(|(r, complete)| TradeoffCase {
                 case_id: r.input().case_id.clone(),
                 input_hash: r.input_hash().into(),

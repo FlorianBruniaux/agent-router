@@ -92,8 +92,13 @@ automatically synchronized release of this development tree.
 - 2026-10-15: bridge supplied physical-call usage to qualified pricing and existing accepted-revision accounting, with a separately allowlisted [portable pricing projection](docs/supplied-usage-pricing.md) (#120/#5). Incomplete totals remain unknown; no collector or provider call is added.
 - 2026-10-15: reconstruct [retained M4 acceptance evidence](docs/bench/accepted-evidence-2026-10-15/README.md) using the existing calculator: three attempts, one subsequently accepted Router revision, unknown monetary totals. No trial is rerun and no savings are inferred.
 
+### Changed
+
+- 2026-12-13: move the toolchain and minimum Rust version from 1.85 to 1.100 (#274). The Linux finite client compiler path and `scripts/package-binary.py` now require Rust 1.100.1; retained qualification records built with 1.85.1 do not cover this toolchain.
+
 ### Fixed
 
+- 2026-12-13: raise `rusqlite` to 0.41.1 (SQLite 3.54.1), which fixes RUSTSEC-2026-0459, and remove its audit ignore (#274).
 - 2026-12-04: ignore RUSTSEC-2026-0459 in the dependency audit until the Rust toolchain bump (#275, tracked in #274). The affected `libsqlite3-sys` 0.37.0 stays in the build.
 - 2026-12-03: raise `rustix` to 1.1.6 for RUSTSEC-2026-0486 and replace the yanked `pin-project-lite` 0.2.17 (#270), in `Cargo.lock` and `fuzz/Cargo.lock`. RUSTSEC-2026-0459 (`libsqlite3-sys`) stays open: its fix needs `rusqlite` 0.41, which declares Rust 1.89 ([dependency audit](docs/dependency-audit.md)).
 - 2026-12-03: the `execution` tests resolve `/bin/cat` before sealing it as a sandbox program (#269). `ubuntu-latest` moved to 26.04, where programs digested without following links were refused with `request.read`; the cause is inferred from the runner image change and confirmed by the passing job.

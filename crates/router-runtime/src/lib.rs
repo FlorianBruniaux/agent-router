@@ -1153,10 +1153,10 @@ impl Runtime {
     /// from reaching its cap after 1024 distinct runs. An entry still held by
     /// a permit or a concurrent caller is left in place.
     fn forget_plan_slot(&self, run_id: &str) {
-        if let Ok(mut plans) = self.plans.lock() {
-            if plans.get(run_id).is_some_and(|s| Arc::strong_count(s) == 1) {
-                plans.remove(run_id);
-            }
+        if let Ok(mut plans) = self.plans.lock()
+            && plans.get(run_id).is_some_and(|s| Arc::strong_count(s) == 1)
+        {
+            plans.remove(run_id);
         }
     }
     #[allow(clippy::too_many_arguments)]
@@ -1278,16 +1278,16 @@ impl Runtime {
                 return Err(error);
             }
         };
-        if let Some(finite) = finite {
-            if let Err(error) = finite.arm_subscription(id, &pending.run.approval_digest) {
-                self.store.transition(
-                    id,
-                    RunState::Blocked,
-                    "subscription_controller_not_ready",
-                    Some(RunFailure::Policy),
-                )?;
-                return Err(error);
-            }
+        if let Some(finite) = finite
+            && let Err(error) = finite.arm_subscription(id, &pending.run.approval_digest)
+        {
+            self.store.transition(
+                id,
+                RunState::Blocked,
+                "subscription_controller_not_ready",
+                Some(RunFailure::Policy),
+            )?;
+            return Err(error);
         }
         if let Err(error) = self
             .validate_pending_escalation(&pending, true)

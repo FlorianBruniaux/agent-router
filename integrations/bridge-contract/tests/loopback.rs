@@ -565,7 +565,7 @@ fn the_received_request_verifier_names_each_corrupted_field() {
         let valid: serde_json::Value = serde_json::from_slice(&raw[split..]).unwrap();
         let swapped = format!(
             "{}{}",
-            &RICH_PROMPT[RICH_PROMPT.find("\n\nSelected").unwrap()..].trim_start(),
+            RICH_PROMPT[RICH_PROMPT.find("\n\nSelected").unwrap()..].trim_start(),
             &RICH_PROMPT[..RICH_PROMPT.find("\n\nSelected").unwrap()]
         );
         let ptr = |name: &str| pointers(host).iter().find(|(n, _)| *n == name).unwrap().1;

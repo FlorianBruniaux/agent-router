@@ -111,6 +111,8 @@ fn context_broker(
     })
 }
 
+// A runtime guard: a const assertion would break the build on other targets.
+#[allow(clippy::assertions_on_constants)]
 #[tokio::test]
 #[ignore = "requires Linux ARM64 isolated loopback, pinned native SDK, reviewed observed context catalogue, fixed 8GiB and no swap; no model"]
 async fn native_context_windows_and_recall_without_model() {

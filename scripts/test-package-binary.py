@@ -236,8 +236,8 @@ class BinaryPackageTests(unittest.TestCase):
                 "--source-sha256", "a" * 64, "--target", "aarch64-apple-darwin",
                 "--output", str(output), "--diagnostics-dir", str(diagnostics)]
         def fake_version(cmd, **kwargs):
-            stdout = (b"release: 1.85.1\nhost: aarch64-apple-darwin\n" if Path(cmd[0]).name == "rustc"
-                      else b"cargo 1.85.1 (fixture)\n")
+            stdout = (b"release: 1.100.1\nhost: aarch64-apple-darwin\n" if Path(cmd[0]).name == "rustc"
+                      else b"cargo 1.100.1 (fixture)\n")
             return mock.Mock(stdout=stdout, returncode=0)
         with mock.patch.object(sys, "argv", argv), mock.patch.object(PACKAGE, "checked_archive", return_value=self.source()), mock.patch.object(PACKAGE, "resolve_tool", side_effect=lambda path, name: self.root / name), mock.patch.object(PACKAGE.subprocess, "run", side_effect=fake_version), mock.patch.object(PACKAGE, "vendor", return_value=({}, "d" * 64)), mock.patch.object(PACKAGE, "run_build", side_effect=builds), contextlib.redirect_stdout(io.StringIO()) as captured:
             self.assertEqual(PACKAGE.main(), 2)
@@ -275,7 +275,7 @@ class BinaryPackageTests(unittest.TestCase):
             events.append({"reason": "build-finished", "success": True})
             return 0, "\n".join(json.dumps(event) for event in events).encode(), b""
         def fake_version(cmd, **kwargs):
-            stdout = b"release: 1.85.1\nhost: x86_64-unknown-linux-gnu\n" if cmd[0] == str(rustc) else b"cargo 1.85.1 (fixture)\n"
+            stdout = b"release: 1.100.1\nhost: x86_64-unknown-linux-gnu\n" if cmd[0] == str(rustc) else b"cargo 1.100.1 (fixture)\n"
             return mock.Mock(stdout=stdout, returncode=0)
         with mock.patch.object(PACKAGE, "run_bounded_process", side_effect=fake_build), mock.patch.object(PACKAGE.subprocess, "run", side_effect=fake_version), mock.patch.object(PACKAGE.shutil, "which", return_value=None):
             result = PACKAGE.run_build(source, self.root / "vendor", run_root, cargo, rustc,

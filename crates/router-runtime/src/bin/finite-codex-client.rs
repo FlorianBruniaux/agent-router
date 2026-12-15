@@ -257,11 +257,12 @@ fn main() {
             eprintln!("finite-client:compiler.arguments");
             std::process::exit(125);
         }
-        let _error =
-            Command::new("/usr/local/rustup/toolchains/1.85.1-aarch64-unknown-linux-gnu/bin/rustc")
-                .args(["-C", "linker=/usr/bin/aarch64-linux-gnu-gcc-12"])
-                .args(&args)
-                .exec();
+        let _error = Command::new(
+            "/usr/local/rustup/toolchains/1.100.1-aarch64-unknown-linux-gnu/bin/rustc",
+        )
+        .args(["-C", "linker=/usr/bin/aarch64-linux-gnu-gcc-12"])
+        .args(&args)
+        .exec();
         eprintln!("finite-client:compiler.exec");
         std::process::exit(125);
     }

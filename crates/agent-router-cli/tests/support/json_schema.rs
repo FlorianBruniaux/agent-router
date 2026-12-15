@@ -152,10 +152,10 @@ fn validate(root: &Value, schema: &Value, value: &Value, at: &str, found: &mut V
     if map.get("const").is_some_and(|expected| expected != value) {
         found.push(format!("{at}: expected {}, found {value}", map["const"]));
     }
-    if let Some(Value::Array(options)) = map.get("enum") {
-        if !options.contains(value) {
-            found.push(format!("{at}: {value} is not one of {options:?}"));
-        }
+    if let Some(Value::Array(options)) = map.get("enum")
+        && !options.contains(value)
+    {
+        found.push(format!("{at}: {value} is not one of {options:?}"));
     }
     if let Some(types) = map.get("type") {
         let names: Vec<&str> = match types {
@@ -167,15 +167,16 @@ fn validate(root: &Value, schema: &Value, value: &Value, at: &str, found: &mut V
             return;
         }
     }
-    if let (Some(minimum), Some(number)) = (map.get("minimum"), value.as_f64()) {
-        if number < minimum.as_f64().unwrap() {
-            found.push(format!("{at}: {number} is below {minimum}"));
-        }
+    if let (Some(minimum), Some(number)) = (map.get("minimum"), value.as_f64())
+        && number < minimum.as_f64().unwrap()
+    {
+        found.push(format!("{at}: {number} is below {minimum}"));
     }
-    if let Some(maximum) = map.get("maximum") {
-        if value.is_number() && above_maximum(value, maximum) {
-            found.push(format!("{at}: {value} is above {maximum}"));
-        }
+    if let Some(maximum) = map.get("maximum")
+        && value.is_number()
+        && above_maximum(value, maximum)
+    {
+        found.push(format!("{at}: {value} is above {maximum}"));
     }
     if let Some(text) = value.as_str() {
         let matches_pattern = match map.get("pattern").and_then(Value::as_str) {
@@ -271,13 +272,12 @@ fn validate(root: &Value, schema: &Value, value: &Value, at: &str, found: &mut V
             ));
         }
     }
-    if let Some(Value::Array(options)) = map.get("anyOf") {
-        if !options
+    if let Some(Value::Array(options)) = map.get("anyOf")
+        && !options
             .iter()
             .any(|option| violations_in(root, option, value).is_empty())
-        {
-            found.push(format!("{at}: matches no anyOf branch"));
-        }
+    {
+        found.push(format!("{at}: matches no anyOf branch"));
     }
 }
 

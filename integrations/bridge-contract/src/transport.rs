@@ -200,10 +200,10 @@ impl ProviderTransport {
         if let Err(TransportError::Io) = written {
             // A server that answers early and closes makes the write fail. The
             // status it sent is still the better answer.
-            if let Ok((head, _)) = session.read_head() {
-                if head.status != 200 {
-                    return Err(status_error(&head));
-                }
+            if let Ok((head, _)) = session.read_head()
+                && head.status != 200
+            {
+                return Err(status_error(&head));
             }
         }
         written?;

@@ -151,6 +151,8 @@ for line in sys.stdin:
         fs::write(evidence.join("broker.json"),serde_json::to_vec_pretty(&json!({"requests":requests,"auth_header_present":false,"model_calls_started":0,"authored_only":true,"observed_tool_results":count-1,"native_catalog_sha256":"f83cb0cae17d9b72a5bd2637f6db80fc2f5f6ef5eeeb61d5dd8bc6a869c7de85","discovery_wrappers_advertised":3,"discovery_wrappers_called":0})).unwrap()).unwrap();
     })
 }
+// A runtime guard: a const assertion would break the build on other targets.
+#[allow(clippy::assertions_on_constants)]
 #[tokio::test]
 #[ignore = "requires pinned native SDK, isolated loopback Linux ARM64, fixed 8GiB and public authored packets"]
 async fn native_sdk_returns_actual_mcp_results_for_six_public_packets() {

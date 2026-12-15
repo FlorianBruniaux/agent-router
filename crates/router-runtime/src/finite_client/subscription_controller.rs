@@ -401,23 +401,21 @@ impl OwnedSubscriptionController {
                             observation.usage_unknown = true;
                         }
                     }
-                    if !persisted_known
+                    if (!persisted_known
                         || barrier["continue"] != true
                         || frame["stop_reason"] != Value::Null
                         || frame["cumulative_usage"]["total_tokens"]
                             .as_u64()
                             .unwrap_or(u64::MAX)
                             >= 6000
-                        || id >= 64
-                    {
-                        if let Some(cancel) = self
+                        || id >= 64)
+                        && let Some(cancel) = self
                             .cancelled
                             .lock()
                             .map_err(|_| RuntimeError::Approval)?
                             .as_ref()
-                        {
-                            cancel.cancel();
-                        }
+                    {
+                        cancel.cancel();
                     }
                     socket.shutdown(Shutdown::Write)?;
                     return Ok(());
@@ -562,7 +560,7 @@ fn read_json(io: &mut UnixStream, deadline: Instant, stop: &AtomicBool) -> Resul
         .map_err(|_| RuntimeError::Invalid("controller JSON"))
 }
 fn decode_chunk(text: &str) -> Result<Vec<u8>> {
-    if text.is_empty() || text.len() > 87384 || text.len() % 4 != 0 {
+    if text.is_empty() || text.len() > 87384 || !text.len().is_multiple_of(4) {
         return Err(RuntimeError::Limit);
     }
     fn digit(b: u8) -> Option<u32> {
@@ -577,7 +575,7 @@ fn decode_chunk(text: &str) -> Result<Vec<u8>> {
     }
     let mut out = Vec::new();
     let len = text.len();
-    for (index, c) in text.as_bytes().chunks_exact(4).enumerate() {
+    for (index, c) in text.as_bytes().as_chunks::<4>().0.iter().enumerate() {
         let a = digit(c[0]).ok_or(RuntimeError::Scope)?;
         let b = digit(c[1]).ok_or(RuntimeError::Scope)?;
         out.push(((a << 2) | (b >> 4)) as u8);
