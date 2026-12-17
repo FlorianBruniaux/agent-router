@@ -361,12 +361,14 @@ async fn runtime_finite_validation_reopens_live_proofs_and_keeps_the_listener_ow
         .set_read_timeout(Some(std::time::Duration::from_millis(50)))
         .unwrap();
     let mut byte = [0u8; 1];
-    assert!(matches!(
-        std::io::Read::read(&mut queued, &mut byte)
-            .unwrap_err()
-            .kind(),
-        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
-    ));
+    let observed = std::io::Read::read(&mut queued, &mut byte);
+    assert!(
+        matches!(
+            observed.as_ref().map_err(std::io::Error::kind),
+            Err(std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut)
+        ),
+        "a queued connection must stay pending while the guard owns the listener, got {observed:?}"
+    );
     let historical = StoredCapabilityProofVerifier::open_existing(
         &f.temp.path().canonicalize().unwrap().join("proofs"),
         [19; 32],
