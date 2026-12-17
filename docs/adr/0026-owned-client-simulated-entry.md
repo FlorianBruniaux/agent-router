@@ -1,11 +1,11 @@
 ---
 adr: "0026"
 title: Dedicated Codex client for simulated patch work
-status: accepted
+status: amended
 created: 2026-10-08
-last_modified: 2026-10-08
+last_modified: 2026-12-17
 scope: "Select the dedicated direct client plus broker for F02a simulated artifact work only. Full ACP parity, production integration, OS admission and real-provider budgets remain unqualified."
-amended_by: []
+amended_by: ["0064"]
 supersedes: []
 superseded_by: []
 related: ["0022", "0023", "0025"]
