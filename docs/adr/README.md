@@ -35,7 +35,7 @@ Start from [TEMPLATE.md](TEMPLATE.md), take the next free number and name the fi
 | [0024](0024-accepted-revision-accounting.md) | Accepted revision accounting | implemented | 2026-10-07 | 2026-10-07 | - |
 | [0025](0025-run-observation.md) | Bounded passive run observation | implemented | 2026-10-07 | 2026-10-08 | - |
 
-| [0026](0026-owned-client-simulated-entry.md) | Dedicated Codex client for simulated patch work | accepted | 2026-10-08 | 2026-10-08 | - |
+| [0026](0026-owned-client-simulated-entry.md) | Dedicated Codex client for simulated patch work | amended | 2026-10-08 | 2026-12-17 | [0064](0064-no-direct-versus-acp-matrix.md) |
 | [0027](0027-verified-patch-publication.md) | Publish verified patches through a dedicated Git revision | implemented | 2026-10-08 | 2026-10-22 | - |
 
 | [0028](0028-finite-client-preparation.md) | Bind finite-client preparation to an owned broker | implemented | 2026-10-09 | 2026-10-09 | - |
@@ -74,11 +74,18 @@ Start from [TEMPLATE.md](TEMPLATE.md), take the next free number and name the fi
 | [0051](0051-advisory-task-route.md) | Advisory route for one normalized task | amended | 2026-10-28 | 2026-11-02 | [0054](0054-advisory-stable-v2-policy.md) |
 | [0052](0052-advisory-outcome-record.md) | Record the manual outcome of an advisory recommendation | amended | 2026-10-31 | 2026-11-02 | [0056](0056-advisory-outcome-pairing-key.md) |
 | [0053](0053-codex-core-v3-owner-declared-ratings.md) | Owner-declared ratings for the GPT-6 Codex models in codex-core-v3 | implemented | 2026-11-01 | 2026-11-01 | - |
-| [0054](0054-advisory-stable-v2-policy.md) | Risk- and kind-aware advisory scoring as a compiled stable-v2 policy | implemented | 2026-11-02 | 2026-11-02 | - |
+| [0054](0054-advisory-stable-v2-policy.md) | Risk- and kind-aware advisory scoring as a compiled stable-v2 policy | amended | 2026-11-02 | 2026-12-17 | [0065](0065-advisory-minimum-sample-five.md) |
 | [0055](0055-declared-external-skill-candidates.md) | Declared external skill candidates for advise | implemented | 2026-11-02 | 2026-11-02 | - |
 | [0056](0056-advisory-outcome-pairing-key.md) | Store the request hash of an advisory outcome as its pairing key | amended | 2026-11-02 | 2026-11-03 | [0058](0058-advisory-report-cost-aggregates.md) |
 | [0057](0057-claude-core-v2-declared-ratings.md) | Declared ratings and price-based costs for the Claude models in claude-core-v2 | accepted | 2026-11-03 | 2026-12-04 | - |
 | [0058](0058-advisory-report-cost-aggregates.md) | Report known cost and token totals per advisory policy | implemented | 2026-11-03 | 2026-11-03 | - |
+| [0059](0059-outcome-adjusted-priors-not-now.md) | Do not adjust advisory model priors from recorded outcomes yet | accepted | 2026-12-17 | 2026-12-17 | - |
+| [0060](0060-claude-advisor-not-now.md) | Do not support Claude Advisor in Agent Router yet | accepted | 2026-12-17 | 2026-12-17 | - |
+| [0061](0061-cache-aware-transitions-not-now.md) | Do not add cache-aware route transition costs yet | accepted | 2026-12-17 | 2026-12-17 | - |
+| [0062](0062-claude-mod-parent-routing-not-now.md) | Do not support a Claude Code mod or parent-request routing yet | accepted | 2026-12-17 | 2026-12-17 | - |
+| [0063](0063-credentials-stay-host-owned.md) | Keep provider credentials host-owned and build no credential broker | accepted | 2026-12-17 | 2026-12-17 | - |
+| [0064](0064-no-direct-versus-acp-matrix.md) | Drop the full direct versus ACP comparison matrix | accepted | 2026-12-17 | 2026-12-17 | - |
+| [0065](0065-advisory-minimum-sample-five.md) | Accept five recorded outcomes as the advisory report threshold | accepted | 2026-12-17 | 2026-12-17 | - |
 
 
 ## Frontmatter fields
