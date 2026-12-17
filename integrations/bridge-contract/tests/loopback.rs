@@ -23,6 +23,16 @@ fn validated_with(
     max_output_bytes: usize,
     tweak: impl FnOnce(&mut ExecutionRequest),
 ) -> ValidatedExecutionRequest {
+    validated_under_policy(host, timeout_ms, max_output_bytes, tweak, &"d".repeat(64))
+}
+
+fn validated_under_policy(
+    host: &str,
+    timeout_ms: u64,
+    max_output_bytes: usize,
+    tweak: impl FnOnce(&mut ExecutionRequest),
+    policy_hash: &str,
+) -> ValidatedExecutionRequest {
     let model = ModelId::parse("exact-test-model").unwrap();
     let observation = HostObservation {
         attestations: None,
@@ -103,7 +113,7 @@ fn validated_with(
         max_tokens: None,
         max_concurrency: None,
         preferred_model: None,
-        policy_hash: "d".repeat(64),
+        policy_hash: policy_hash.into(),
     };
     authorize_execution(request, &snapshot, &restrictions, None).unwrap()
 }
@@ -2015,4 +2025,294 @@ fn a_secret_of_the_maximum_size_builds_quickly_and_its_echo_is_refused() {
         Err(TransportError::SecretEcho)
     );
     server.join().unwrap();
+}
+
+// Control coverage matrix cells (issue #153, `docs/control-coverage-matrix.md`).
+
+/// The streams of `secret_streams` are OpenAI shaped. These are the Anthropic
+/// structures that can carry text or a label, each with the secret in a form the
+/// scan covers. The `error` event is a provider failure whatever it carries, so
+/// its control is `ProviderFailed`, not success.
+fn anthropic_secret_streams() -> Vec<(&'static str, String, String)> {
+    let escaped = json_escaped(SECRET);
+    let delta = |kind: &str, field: &str, value: &str| {
+        event(
+            "message_start",
+            serde_json::json!({"message":{"type":"message","role":"assistant","model":"native-api-model"}}),
+        ) + &format!(
+            "event: content_block_delta\ndata: {{\"type\":\"content_block_delta\",\"delta\":{{\"type\":\"{kind}\",\"{field}\":\"{value}\"}}}}\n\n"
+        ) + &event("message_stop", serde_json::json!({}))
+    };
+    let failure = |value: &str| {
+        format!(
+            "event: error\ndata: {{\"type\":\"error\",\"error\":{{\"type\":\"overloaded_error\",\"message\":\"{value}\"}}}}\n\n"
+        )
+    };
+    let label = |value: &str| {
+        event(
+            "message_start",
+            serde_json::json!({"message":{"type":"message","role":"assistant","model": value}}),
+        ) + &event("message_stop", serde_json::json!({}))
+    };
+    let encoded = b64(SECRET.as_bytes(), STD);
+    let hex = join(SECRET.bytes().map(|b| format!("{b:02x}")));
+    vec![
+        (
+            "text delta",
+            delta("text_delta", "text", &escaped),
+            delta("text_delta", "text", "x"),
+        ),
+        (
+            "thinking delta",
+            delta("thinking_delta", "thinking", &escaped),
+            delta("thinking_delta", "thinking", "x"),
+        ),
+        (
+            "tool input json delta",
+            delta("input_json_delta", "partial_json", &escaped),
+            delta("input_json_delta", "partial_json", "x"),
+        ),
+        (
+            "text delta, base64",
+            delta("text_delta", "text", &encoded),
+            delta("text_delta", "text", "c2stdGVzdA=="),
+        ),
+        (
+            "text delta, hex",
+            delta("text_delta", "text", &hex),
+            delta("text_delta", "text", "736b"),
+        ),
+        ("error event message", failure(&escaped), failure("x")),
+        (
+            "model label in message_start",
+            label(&escaped),
+            label("native-api-model"),
+        ),
+    ]
+}
+
+#[test]
+fn an_anthropic_response_that_carries_the_secret_is_refused_in_every_structure() {
+    let s = setup("anthropic-api");
+    for (name, with_secret, control) in anthropic_secret_streams() {
+        let (addr, server) = serve(respond(sse_response(with_secret.as_bytes())));
+        let got = s.run(addr, &CancelToken::new());
+        server.join().unwrap();
+        assert_eq!(got, Err(TransportError::SecretEcho), "{name}");
+        no_leak(&got.unwrap_err());
+        // Same structure without the secret: the refusal above comes from the
+        // secret and not from the shape.
+        let (addr, server) = serve(respond(sse_response(control.as_bytes())));
+        let got = s.run(addr, &CancelToken::new());
+        server.join().unwrap();
+        if name == "error event message" {
+            assert_eq!(got, Err(TransportError::ProviderFailed), "{name} control");
+        } else {
+            assert!(got.is_ok(), "{name} control: {got:?}");
+        }
+    }
+}
+
+#[test]
+fn an_anthropic_secret_split_between_two_deltas_is_refused() {
+    let s = setup("anthropic-api");
+    let escaped = json_escaped(SECRET);
+    let (a, b) = escaped.split_at(7);
+    let delta = |value: &str| {
+        event(
+            "content_block_delta",
+            serde_json::json!({"delta":{"type":"text_delta","text": value}}),
+        )
+    };
+    let body = event(
+        "message_start",
+        serde_json::json!({"message":{"type":"message","role":"assistant","model":"native-api-model"}}),
+    ) + &delta(&json_unescaped(a))
+        + &delta(&json_unescaped(b))
+        + &event("message_stop", serde_json::json!({}));
+    let (addr, server) = serve(respond(sse_response(body.as_bytes())));
+    let got = s.run(addr, &CancelToken::new());
+    server.join().unwrap();
+    assert_eq!(got, Err(TransportError::SecretEcho));
+}
+
+fn json_unescaped(escaped: &str) -> String {
+    // `escaped` is a prefix or suffix of an escaped value: the cut must not land
+    // inside an escape sequence for the text to be valid on its own.
+    let text = format!("\"{escaped}\"");
+    serde_json::from_str(&text).unwrap_or_else(|_| escaped.to_owned())
+}
+
+fn assert_requested_model_not_reported(s: &Setup, evidence: &RuntimeEvidence) {
+    assert!(evidence.executed_models.is_empty(), "{}", s.host);
+    assert!(
+        evidence
+            .missing_evidence
+            .iter()
+            .any(|m| m == "model.runtime_unknown"),
+        "{}",
+        s.host
+    );
+    let printed = serde_json::to_string(evidence).unwrap();
+    assert!(!printed.contains("exact-test-model"), "{}", s.host);
+}
+
+#[test]
+fn a_response_without_a_usable_model_label_never_inherits_the_requested_model() {
+    for host in HOSTS {
+        let s = setup(host);
+        let unusable: Vec<(&str, String)> = if host == "openai-api" {
+            vec![
+                (
+                    "no model field",
+                    event("response.created", serde_json::json!({}))
+                        + &event(
+                            "response.completed",
+                            serde_json::json!({"response":{"status":"completed"}}),
+                        ),
+                ),
+                (
+                    "unsafe label",
+                    event("response.created", serde_json::json!({}))
+                        + &event(
+                            "response.completed",
+                            serde_json::json!({"response":{"status":"completed","model":"exact test/model"}}),
+                        ),
+                ),
+                (
+                    "label not at the model path",
+                    event(
+                        "response.completed",
+                        serde_json::json!({"response":{"status":"completed"},"model":"exact-test-model","metadata":{"model":"exact-test-model"}}),
+                    ),
+                ),
+            ]
+        } else {
+            vec![
+                (
+                    "no model field",
+                    event(
+                        "message_start",
+                        serde_json::json!({"message":{"type":"message","role":"assistant"}}),
+                    ) + &event("message_stop", serde_json::json!({})),
+                ),
+                (
+                    "unsafe label",
+                    event(
+                        "message_start",
+                        serde_json::json!({"message":{"type":"message","role":"assistant","model":"exact test/model"}}),
+                    ) + &event("message_stop", serde_json::json!({})),
+                ),
+                (
+                    "label not at the model path",
+                    event(
+                        "message_start",
+                        serde_json::json!({"model":"exact-test-model","message":{"type":"message","role":"assistant"}}),
+                    ) + &event("message_stop", serde_json::json!({})),
+                ),
+            ]
+        };
+        for (name, body) in unusable {
+            let (addr, server) = serve(respond(sse_response(body.as_bytes())));
+            let evidence = s
+                .run(addr, &CancelToken::new())
+                .unwrap_or_else(|e| panic!("{host} {name}: {e:?}"));
+            server.join().unwrap();
+            assert!(evidence.stream_complete, "{host} {name}");
+            assert_requested_model_not_reported(&s, &evidence);
+        }
+        // Control: a usable label is reported as what the provider named, and
+        // it is not the requested model.
+        let (addr, server) = serve(respond(sse_response(
+            stream_with_text(host, "x").as_bytes(),
+        )));
+        let evidence = s.run(addr, &CancelToken::new()).unwrap();
+        server.join().unwrap();
+        assert_eq!(evidence.executed_models.len(), 1);
+        assert_eq!(
+            evidence.executed_models[0].model.as_str(),
+            "native-api-model"
+        );
+        assert!(
+            !evidence
+                .missing_evidence
+                .iter()
+                .any(|m| m == "model.runtime_unknown")
+        );
+    }
+}
+
+#[test]
+fn a_prepared_request_is_refused_for_another_authorization_before_any_connection() {
+    for host in HOSTS {
+        let s = setup(host);
+        let (listener, addr) = silent();
+        // Same request and same bytes, authorized under a different policy: only
+        // the authorization digest differs.
+        let other_policy = validated_under_policy(host, 5_000, 8192, |_| {}, &"e".repeat(64));
+        assert_eq!(other_policy.request(), s.validated.request());
+        assert_ne!(
+            other_policy.authorization_digest(),
+            s.validated.authorization_digest()
+        );
+        // A different prompt: the context and the payload no longer match.
+        let other_prompt = validated_with(host, 5_000, 8192, |r| r.prompt = "OTHER_PROMPT".into());
+        // A different effort level, which the provider body also carries.
+        let other_effort = validated_with(host, 5_000, 8192, |r| r.effort = EffortLevel::Xhigh);
+        // A different receipt.
+        let other_receipt = validated_with(host, 5_000, 8192, |r| r.receipt_id = "f".repeat(64));
+        let endpoint = ApprovedEndpoint::new(s.kind, addr).unwrap();
+        let transport = ProviderTransport::new(endpoint, Secret::new(SECRET.into()).unwrap());
+        for (label, other) in [
+            ("policy", &other_policy),
+            ("prompt", &other_prompt),
+            ("effort", &other_effort),
+            ("receipt", &other_receipt),
+        ] {
+            assert_eq!(
+                transport.execute(
+                    s.adapter,
+                    &s.prepared,
+                    &s.key,
+                    other,
+                    "run-1",
+                    &CancelToken::new()
+                ),
+                Err(TransportError::Envelope),
+                "{host}: {label}"
+            );
+        }
+        assert_no_connection(&listener);
+        // Control: the authorization the request was prepared for connects.
+        let (addr, server) = serve(respond(sse_response(
+            stream_with_text(host, "x").as_bytes(),
+        )));
+        assert!(s.run(addr, &CancelToken::new()).is_ok(), "{host}: control");
+        server.join().unwrap();
+    }
+}
+
+#[test]
+fn a_provider_label_that_does_not_match_the_adapter_cannot_be_prepared() {
+    let authority = EnvelopeAuthority::from_seed(&[7; 32]);
+    let for_openai = validated_with("openai-api", 5_000, 8192, |_| {});
+    let for_anthropic = validated_with("anthropic-api", 5_000, 8192, |_| {});
+    assert!(matches!(
+        AnthropicMessagesAdapter.prepare(&for_openai, &authority, "run-1", TOKEN_CEILING),
+        Err(BridgeError::Invalid)
+    ));
+    assert!(matches!(
+        OpenAiResponsesAdapter.prepare(&for_anthropic, &authority, "run-1", TOKEN_CEILING),
+        Err(BridgeError::Invalid)
+    ));
+    assert!(
+        OpenAiResponsesAdapter
+            .prepare(&for_openai, &authority, "run-1", TOKEN_CEILING)
+            .is_ok()
+    );
+    assert!(
+        AnthropicMessagesAdapter
+            .prepare(&for_anthropic, &authority, "run-1", TOKEN_CEILING)
+            .is_ok()
+    );
 }
