@@ -12,7 +12,7 @@ permissions:
 jobs:
   native-runtime:
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install native sandbox and loopback probe tools
