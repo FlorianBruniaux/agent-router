@@ -38,6 +38,7 @@ written in French.
 | [Installation](install.md), [Français](install.fr.md) | Pinned Cargo and local Homebrew channels, two binaries, prerequisites and scoped uninstall |
 | [Distribution qualification](bench/distribution-qualification-2026-10-07.md) | 2026-10-07: current v2 artifacts and local channel evidence; no publication or native-provider claim |
 | [Bounded build investigation](bench/reproducibility-investigation-2026-10-07.md) | Four matching historical-source builds; original mismatch and cause remain unresolved |
+| [Native build pair on Rust 1.100.1](bench/native-build-pair-1-100-2026-12-17.md) | One matching pair on `main`; original mismatch and cause remain unresolved |
 | [CLI output](cli-output.md) | Human and `--json` output, exit codes and error codes |
 | [Configuration formats](configuration-formats.md) | Strict JSON, TOML and YAML configuration layers |
 | [Guided task intake](task-guide.md) | Collect missing task facts without implied permissions |
